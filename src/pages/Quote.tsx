@@ -220,7 +220,24 @@ export default function Quote() {
                 <p style={{ fontSize: "0.85rem", color: "var(--text-secondary)", marginTop: "8px" }}>
                   Unsure about file specs? See our <Link to="/file-guidelines" style={{ color: "var(--accent-color)" }}>Artwork Guidelines</Link>.
                 </p>
-                <button type="button" className="btn btn-primary mt-4" onClick={() => handleNext("artwork")} disabled={!!fileError}>Continue</button>
+                {fileError && (
+                  <p className="quote-subtext">
+                    You can send your artwork to <a href="mailto:hello@printflowstudio.com">hello@printflowstudio.com</a> after submitting, using the same email address as your quote.
+                  </p>
+                )}
+                <button
+                  type="button"
+                  className="btn btn-primary mt-4"
+                  onClick={() => {
+                    if (fileError) {
+                      setFile(null);
+                      setFileError("");
+                    }
+                    handleNext("artwork");
+                  }}
+                >
+                  {fileError ? "Continue without artwork" : "Continue"}
+                </button>
               </div>
             )}
           </div>
