@@ -1,4 +1,5 @@
 import { stripeClient } from '../server/stripe-client.js';
+import { sendPickupNotification } from '../server/pickup-notification.js';
 import { notifyPaidOrder } from '../server/order-notification.js';
 export const config = { api: { bodyParser: false } };
 async function rawBody(request) {
@@ -16,6 +17,26 @@ export function createOrderWebhook(getStripe = stripeClient, notify = notifyPaid
     let stripe, event;
     try { stripe = getStripe(); event = stripe.webhooks.constructEvent(await rawBody(request), signature, process.env.STRIPE_WEBHOOK_SECRET); }
     catch { return response.status(400).json({ error: 'Invalid webhook signature.' }); }
+    if (event.type === 'invoice.paid') {
+      const candidate = event.data.object;
+      if (!candidate.metadata?.printflowTrackerJob) return response.status(200).json({ received: true });
+      try {
+        const invoice = await stripe.invoices.retrieve(candidate.id);
+        if (invoice.status === 'paid' && invoice.metadata?.printflowTrackerJob && !invoice.metadata?.pickupAlertId) {
+          const reference = invoice.metadata.orderReference;
+          const emailId = await sendPickupNotification({
+            from: 'PrintFlow Studio Website <website@printflowstudio.com>',
+            to: ['hello@printflowstudio.com'],
+            subject: `Payment received — arrange pickup for ${reference}`,
+            text: `Stripe confirmed payment for ${reference}. Open the PrintFlow order desk to arrange pickup.\nhttps://www.printflowstudio.com/orders`,
+          }, `tracker-invoice-paid/${invoice.id}`);
+          await stripe.invoices.update(invoice.id, { metadata: { pickupAlertId: emailId } });
+        }
+        return response.status(200).json({ received: true });
+      } catch {
+        return response.status(500).json({ error: 'Pickup payment alert is pending retry.' });
+      }
+    }
     if (!['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed'].includes(event.type)) return response.status(200).json({ received: true });
     const eventSession = event.data.object;
     if (eventSession.metadata?.storefront !== 'printflow-web') return response.status(200).json({ received: true });

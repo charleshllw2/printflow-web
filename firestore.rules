@@ -66,6 +66,14 @@ service cloud.firestore {
         && request.resource.data.version == resource.data.version + 1;
       allow delete: if trackerOwner() && !existsAfter(/databases/$(database)/documents/trackerViews/$(resource.data.token));
     }
+    match /trackerPickupNotifications/{id} {
+      allow get: if trackerOwner();
+      allow create, update: if trackerOwner()
+        && exists(/databases/$(database)/documents/trackerJobs/$(id))
+        && request.resource.data.keys().hasOnly(['fingerprint', 'startedAt', 'emailId', 'invoiceId'])
+        && text(request.resource.data.fingerprint, 64) && text(request.resource.data.startedAt, 32)
+        && text(request.resource.data.emailId, 128) && text(request.resource.data.invoiceId, 128);
+    }
     match /trackerViews/{token} {
       // Bearer-link access to exactly one minimal view; no directory/list queries.
       allow get: if token.matches('^[a-f0-9]{64}$');
