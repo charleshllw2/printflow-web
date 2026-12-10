@@ -29,8 +29,8 @@ function CustomerJobs({ customer, report }: { customer: Customer; report: (s: st
    report('Add the customer’s email under Customer details before sending.');
    return;
   }
-  if (!/^[0-9]+(?:[.][0-9]{1,2})?$/.test(total) || (payment === 'no' && Number(total) < 0.5)) {
-   report(payment === 'no' ? 'Enter an invoice total of at least $0.50.' : 'Enter a valid order total.');
+  if (!/^[0-9]+(?:[.][0-9]{1,2})?$/.test(total) || (payment === 'no' && Number(total) <= 0)) {
+   report(payment === 'no' ? 'Enter an amount due greater than zero.' : 'Enter a valid order total.');
    return;
   }
   const user = auth.currentUser;
@@ -125,7 +125,7 @@ function CustomerJobs({ customer, report }: { customer: Customer; report: (s: st
     <button disabled={busy} onClick={() => void checkPickup(job)}>Check payment &amp; email status</button>}
    {pickupJob === job.id && <form onSubmit={event => void sendPickup(event, job)}>
     <label>Has the customer paid?<select name="paid" required defaultValue="">
-     <option value="" disabled>Select payment status</option><option value="yes">Yes, send receipt</option><option value="no">No, send Stripe invoice</option>
+     <option value="" disabled>Select payment status</option><option value="yes">Yes, send receipt</option><option value="no">No, send payment request</option>
     </select></label>
     <label>Order total (USD)<input name="total" type="number" min="0" max="999999.99" step="0.01" required/></label>
     <button disabled={busy}>Save and send pickup email</button>

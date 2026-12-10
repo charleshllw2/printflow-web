@@ -5,33 +5,23 @@ const escape = value => String(value).replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[character]);
 
-export function pickupNotification({ customer, job, paid, amountCents, invoiceUrl }) {
+export function pickupNotification({ customer, job, paid, amountCents }) {
   if (typeof paid !== 'boolean' || !Number.isSafeInteger(amountCents) || amountCents < 0 || (!paid && amountCents === 0)) {
     throw new Error('Enter a payment status and a valid amount.');
   }
   const amount = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amountCents / 100);
   const name = customer.name.trim().split(/\s+/)[0] || 'there';
   const tracking = job.trackingEnabled && /^[a-f0-9]{64}$/.test(job.token) ? `${site}/track/${job.token}` : '';
-  let invoice = '';
-  if (!paid && invoiceUrl) {
-    const url = new URL(invoiceUrl);
-    if (url.origin !== 'https://invoice.stripe.com' || !url.pathname.startsWith('/i/')) {
-      throw new Error('Use the hosted Stripe invoice link.');
-    }
-    invoice = url.href;
-  }
-  const actionUrl = invoice || tracking;
-  const actionLabel = invoice ? 'View & Pay Invoice' : 'View order & pickup details';
+  const actionUrl = tracking;
+  const actionLabel = 'View order & pickup details';
   const heading = 'Your order is ready.';
   const bannerId = 'printflow-purple-pickup';
   const banner = readFileSync(new URL('../public/pickup-ready-purple.jpg', import.meta.url), 'base64');
-  const document = paid ? 'Payment receipt' : 'Invoice';
+  const document = paid ? 'Payment receipt' : 'Payment request';
   const balance = paid ? 'Amount paid' : 'Amount due';
   const instructions = paid
     ? 'Reply to this email to arrange pickup.'
-    : invoice
-      ? 'Payment is required before you can collect your order. Use the invoice button to pay. We’ll contact you to arrange pickup after payment.'
-      : 'Payment is required before you can collect your order. Reply to this email to arrange payment and pickup.';
+    : 'Payment is required before you can collect your order. Reply to this email to arrange payment and pickup.';
   const items = job.items.map(item => `${item.quantity} × ${item.description}`);
   return {
     from: 'PrintFlow Studio Website <website@printflowstudio.com>',
