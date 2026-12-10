@@ -4,7 +4,7 @@ import { Helmet } from 'react-helmet-async';
 import { GoogleAuthProvider, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signOut, type User } from 'firebase/auth';
 import { auth } from '../lib/firebase';
 import { OWNER_UID, STAGES, requestedTime, type Customer, type Item, type Job } from '../tracker/model';
-import { changeJob, createJob, saveCustomer, watchCustomers, watchJobs } from '../tracker/store';
+import { changeJob, createJob, saveCustomer, updateCustomerEmail, watchCustomers, watchJobs } from '../tracker/store';
 import '../styles/OrderTracker.css';
 function CustomerJobs({ customer, report }: { customer: Customer; report: (s: string) => void }) {
  const [pickupJob, setPickupJob] = useState<string | null>(null);
@@ -25,8 +25,17 @@ function CustomerJobs({ customer, report }: { customer: Customer; report: (s: st
   const data = new FormData(event.currentTarget);
   const payment = data.get('paid');
   const total = String(data.get('total'));
-  if (!/^[0-9]+(?:[.][0-9]{1,2})?$/.test(total) || !customer.email || !auth.currentUser) {
-   report('Enter a valid amount and make sure the customer has an email address.');
+  if (!customer.email) {
+   report('Add the customer’s email under Customer details before sending.');
+   return;
+  }
+  if (!/^[0-9]+(?:[.][0-9]{1,2})?$/.test(total) || (payment === 'no' && Number(total) < 0.5)) {
+   report(payment === 'no' ? 'Enter an invoice total of at least $0.50.' : 'Enter a valid order total.');
+   return;
+  }
+  const user = auth.currentUser;
+  if (!user) {
+   report('Sign in again before sending the pickup email.');
    return;
   }
   setBusy(true);
@@ -35,7 +44,7 @@ function CustomerJobs({ customer, report }: { customer: Customer; report: (s: st
    if (job.stage !== STAGES.length - 1) await changeJob(job, STAGES.length - 1);
    const result = await fetch('/api/tracker-pickup', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await auth.currentUser.getIdToken()}` },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` },
     body: JSON.stringify({ jobId: job.id, paid: payment === 'yes', amountCents: Math.round(Number(total) * 100) }),
    });
    const state = await result.json();
@@ -67,8 +76,27 @@ function CustomerJobs({ customer, report }: { customer: Customer; report: (s: st
    setBusy(false);
   }
  }
+ async function saveEmail(event: FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+  const email = String(new FormData(event.currentTarget).get('email'));
+  setBusy(true);
+  try {
+   await updateCustomerEmail(customer.id, email);
+   report('Customer email saved.');
+  } catch (error) {
+   report(error instanceof Error ? error.message : 'Customer email could not be saved.');
+  } finally {
+   setBusy(false);
+  }
+ }
  async function copy(job: Job) {const url=`${window.location.origin}/track/${job.token}`;try{await navigator.clipboard.writeText(url);report('Tracking link copied. Share it manually with this customer.');}catch{report('Copy was unavailable. Select and copy the tracking link shown below.');}}
- return <section><h2>{customer.name}</h2><p>{customer.phone}{customer.email ? ` · ${customer.email}` : ''}</p>
+ return <section><h2>{customer.name}</h2><p>{customer.phone} · {customer.email || 'No email saved'}</p>
+  <details className="pf-tracker-card"><summary>Customer details</summary>
+   <form key={customer.email} onSubmit={event => void saveEmail(event)}>
+    <label>Customer email<input name="email" type="email" defaultValue={customer.email} maxLength={254} required/></label>
+    <button disabled={busy}>Save email</button>
+   </form>
+  </details>
   <details className="pf-tracker-card"><summary>Add order for {customer.name}</summary><form onSubmit={submit}>
    <label>Job title (private)<input name="title" required maxLength={160}/></label>
    <p>Items, sizes &amp; quantities (private)</p>
@@ -122,7 +150,7 @@ export default function OrderDesk() {
    <div className="pf-tracker-grid"><aside><label>Find customer by name or phone<input type="search" value={search} onChange={e=>setSearch(e.target.value)}/></label>
     {!loaded?<p role="status">Loading directory…</p>:<div className="pf-tracker-customers">{filtered.map(c=><button key={c.id} aria-pressed={selected?.id===c.id} onClick={()=>{setSelected(c);setMessage('');}}>{c.name}<br/><small>{c.phone}</small></button>)}{!filtered.length&&<p>No matching customers.</p>}</div>}
     <details className="pf-tracker-card"><summary>Add customer</summary><form onSubmit={addCustomer}><label>Customer name<input name="name" required maxLength={120}/></label><label>Phone<input name="phone" type="tel" required maxLength={32}/></label><label>Email (optional)<input name="email" type="email" maxLength={254}/></label><button disabled={busy}>Save customer</button></form></details>
-   </aside>{selected?<CustomerJobs key={selected.id} customer={selected} report={setMessage}/>:<section className="pf-tracker-card"><h2>Select a customer</h2><p>Find a returning customer or add someone new to see their job history and create an order.</p></section>}</div>
+   </aside>{selected?<CustomerJobs key={selected.id} customer={customers.find(customer => customer.id === selected.id) ?? selected} report={setMessage}/>:<section className="pf-tracker-card"><h2>Select a customer</h2><p>Find a returning customer or add someone new to see their job history and create an order.</p></section>}</div>
   </>}
  </main>;
 }

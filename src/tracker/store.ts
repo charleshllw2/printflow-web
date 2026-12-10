@@ -1,4 +1,4 @@
-import { collection, doc, onSnapshot, query, where, runTransaction, serverTimestamp, writeBatch } from 'firebase/firestore';
+import { collection, doc, onSnapshot, query, where, runTransaction, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { phoneKey, trackingToken, type Customer, type Item, type Job } from './model';
 export function watchCustomers(next: (rows: Customer[]) => void, error: (e: Error) => void) {
@@ -16,6 +16,13 @@ export async function saveCustomer(input: Omit<Customer, 'id'>) {
   tx.set(ref, { ...customer, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
   return { ...customer, id };
  });
+}
+export async function updateCustomerEmail(customerId: string, email: string) {
+ const cleanEmail = email.trim();
+ if (cleanEmail.length > 254 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(cleanEmail)) {
+  throw new Error('Enter a valid customer email address.');
+ }
+ await updateDoc(doc(db, 'trackerCustomers', customerId), { email: cleanEmail, updatedAt: serverTimestamp() });
 }
 export async function createJob(input: { customerId: string; title: string; items: Item[]; artwork: string; notes: string; requestedAt: string; delivery: 'pickup' | 'delivery' }) {
  const ref = doc(collection(db, 'trackerJobs')), token = trackingToken(), reference = 'PF-' + ref.id.slice(0,8).toUpperCase();
