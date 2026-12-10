@@ -32,7 +32,7 @@ export default async function handler(request, response) {
     const order = await call(`trackerJobs/${jobId}`);
     if (!order.ok) return response.status(403).json({ error: 'This order is unavailable.' });
     const job = unpack((await order.json()).fields);
-    if (job.delivery !== 'pickup' || job.stage !== 5 || !/^\d{10,15}$/.test(job.customerId)) {
+    if (job.delivery !== 'pickup' || job.stage !== 5 || !/^(?:\d{10,15}|[A-Za-z0-9]{20})$/.test(job.customerId)) {
       return response.status(409).json({ error: 'Mark a pickup order ready before notifying the customer.' });
     }
     if (statusOnly) {

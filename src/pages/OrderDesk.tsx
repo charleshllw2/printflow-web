@@ -4,7 +4,7 @@ import { Helmet } from 'react-helmet-async';
 import { GoogleAuthProvider, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signOut, type User } from 'firebase/auth';
 import { auth } from '../lib/firebase';
 import { OWNER_UID, STAGES, requestedTime, type Customer, type Item, type Job } from '../tracker/model';
-import { changeJob, createJob, saveCustomer, updateCustomerEmail, watchCustomers, watchJobs } from '../tracker/store';
+import { changeJob, createJob, saveCustomer, updateCustomerContact, watchCustomers, watchJobs } from '../tracker/store';
 import '../styles/OrderTracker.css';
 function CustomerJobs({ customer, report }: { customer: Customer; report: (s: string) => void }) {
  const [pickupJob, setPickupJob] = useState<string | null>(null);
@@ -76,25 +76,26 @@ function CustomerJobs({ customer, report }: { customer: Customer; report: (s: st
    setBusy(false);
   }
  }
- async function saveEmail(event: FormEvent<HTMLFormElement>) {
+ async function saveContact(event: FormEvent<HTMLFormElement>) {
   event.preventDefault();
-  const email = String(new FormData(event.currentTarget).get('email'));
+  const data = new FormData(event.currentTarget);
   setBusy(true);
   try {
-   await updateCustomerEmail(customer.id, email);
-   report('Customer email saved.');
+   await updateCustomerContact(customer.id, { phone: String(data.get('phone')), email: String(data.get('email')) });
+   report('Customer details saved.');
   } catch (error) {
-   report(error instanceof Error ? error.message : 'Customer email could not be saved.');
+   report(error instanceof Error ? error.message : 'Customer details could not be saved.');
   } finally {
    setBusy(false);
   }
  }
  async function copy(job: Job) {const url=`${window.location.origin}/track/${job.token}`;try{await navigator.clipboard.writeText(url);report('Tracking link copied. Share it manually with this customer.');}catch{report('Copy was unavailable. Select and copy the tracking link shown below.');}}
- return <section><h2>{customer.name}</h2><p>{customer.phone} · {customer.email || 'No email saved'}</p>
+ return <section><h2>{customer.name}</h2><p>{customer.phone || 'No phone saved'} · {customer.email || 'No email saved'}</p>
   <details className="pf-tracker-card"><summary>Customer details</summary>
-   <form key={customer.email} onSubmit={event => void saveEmail(event)}>
-    <label>Customer email<input name="email" type="email" defaultValue={customer.email} maxLength={254} required/></label>
-    <button disabled={busy}>Save email</button>
+   <form key={`${customer.phone}|${customer.email}`} onSubmit={event => void saveContact(event)}>
+    <label>Customer phone<input name="phone" type="tel" defaultValue={customer.phone} maxLength={32}/></label>
+    <label>Customer email<input name="email" type="email" defaultValue={customer.email} maxLength={254}/></label>
+    <button disabled={busy}>Save contact details</button>
    </form>
   </details>
   <details className="pf-tracker-card"><summary>Add order for {customer.name}</summary><form onSubmit={submit}>
@@ -139,7 +140,7 @@ export default function OrderDesk() {
  useEffect(()=>onAuthStateChanged(auth,u=>{setUser(u);setChecking(false);}),[]);
  useEffect(()=>{if(user?.uid!==OWNER_UID)return;return watchCustomers(rows=>{setCustomers(rows);setLoaded(true);},()=>setMessage('The customer directory could not load. Check your connection and permissions.'));},[user]);
  async function login(event?:FormEvent<HTMLFormElement>) {event?.preventDefault();setBusy(true);setMessage('');try{if(event){const d=new FormData(event.currentTarget);await signInWithEmailAndPassword(auth,String(d.get('email')),String(d.get('password')));}else await Promise.race([signInWithPopup(auth,new GoogleAuthProvider()),new Promise((_,reject)=>setTimeout(()=>reject(new Error('popup-timeout')),30000))]);}catch{setMessage('Sign-in did not complete. Allow the Google popup in Chrome or Safari, or use your existing website email and password.');}finally{setBusy(false);}}
- async function addCustomer(event:FormEvent<HTMLFormElement>){event.preventDefault();const form=event.currentTarget,d=new FormData(form);setBusy(true);setMessage('');try{const c=await saveCustomer({name:String(d.get('name')),phone:String(d.get('phone')),email:String(d.get('email'))});setSelected(c);form.reset();setMessage('Customer selected. An existing phone number reuses the saved customer and their history.');}catch(e){setMessage(e instanceof Error?e.message:'Customer could not be saved.');}finally{setBusy(false);}}
+ async function addCustomer(event:FormEvent<HTMLFormElement>){event.preventDefault();const form=event.currentTarget,d=new FormData(form);setBusy(true);setMessage('');try{const c=await saveCustomer({name:String(d.get('name')),phone:String(d.get('phone')),email:String(d.get('email'))});setSelected(c);form.reset();setMessage('Customer selected. Edit or add contact information under Customer details.');}catch(e){setMessage(e instanceof Error?e.message:'Customer could not be saved.');}finally{setBusy(false);}}
  const filtered=customers.filter(c=>c.name.toLowerCase().includes(search.toLowerCase())||c.phone.replace(/\D/g,'').includes(search.replace(/\D/g,''))&&/\d/.test(search));
  return <main className="pf-tracker"><Helmet><title>Private Order Desk | PrintFlow Studio</title><meta name="robots" content="noindex,nofollow,noarchive"/><meta name="referrer" content="no-referrer"/></Helmet>
   <header><Link className="pf-tracker-brand" to="/"><img src="/printflow-logo-transparent.png" alt="PrintFlow Studio"/></Link>{user&&<button onClick={()=>{setSelected(null);setCustomers([]);setLoaded(false);void signOut(auth);}}>Sign out</button>}</header>
@@ -149,7 +150,7 @@ export default function OrderDesk() {
    <p>Save each customer once, then add their jobs and tap a production stage. Pickup orders can send a receipt or a payment request when marked ready.</p>
    <div className="pf-tracker-grid"><aside><label>Find customer by name or phone<input type="search" value={search} onChange={e=>setSearch(e.target.value)}/></label>
     {!loaded?<p role="status">Loading directory…</p>:<div className="pf-tracker-customers">{filtered.map(c=><button key={c.id} aria-pressed={selected?.id===c.id} onClick={()=>{setSelected(c);setMessage('');}}>{c.name}<br/><small>{c.phone}</small></button>)}{!filtered.length&&<p>No matching customers.</p>}</div>}
-    <details className="pf-tracker-card"><summary>Add customer</summary><form onSubmit={addCustomer}><label>Customer name<input name="name" required maxLength={120}/></label><label>Phone<input name="phone" type="tel" required maxLength={32}/></label><label>Email (optional)<input name="email" type="email" maxLength={254}/></label><button disabled={busy}>Save customer</button></form></details>
+    <details className="pf-tracker-card"><summary>Add customer</summary><form onSubmit={addCustomer}><label>Customer name<input name="name" required maxLength={120}/></label><label>Phone (optional)<input name="phone" type="tel" maxLength={32}/></label><label>Email (optional)<input name="email" type="email" maxLength={254}/></label><button disabled={busy}>Save customer</button></form></details>
    </aside>{selected?<CustomerJobs key={selected.id} customer={customers.find(customer => customer.id === selected.id) ?? selected} report={setMessage}/>:<section className="pf-tracker-card"><h2>Select a customer</h2><p>Find a returning customer or add someone new to see their job history and create an order.</p></section>}</div>
   </>}
  </main>;

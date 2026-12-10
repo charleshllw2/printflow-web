@@ -19,7 +19,7 @@ service cloud.firestore {
     function text(v, max) { return v is string && v.size() <= max; }
     function validCustomer(d) {
       return d.keys().hasOnly(['name','phone','email','createdAt','updatedAt'])
-        && text(d.name,120) && d.name.size() > 0 && text(d.phone,32) && d.phone.size() >= 10
+        && text(d.name,120) && d.name.size() > 0 && text(d.phone,32) && (d.phone.size() == 0 || d.phone.size() >= 10)
         && text(d.email,254) && d.createdAt is timestamp && d.updatedAt == request.time;
     }
     function validItem(i) { return i.keys().hasOnly(['description','size','quantity']) && text(i.description,120) && i.description.size()>0 && text(i.size,80) && i.quantity is int && i.quantity>=1 && i.quantity<=10000; }
@@ -34,7 +34,7 @@ service cloud.firestore {
     }
     function validJob(d, id) {
       return d.keys().hasOnly(['customerId','reference','title','items','artwork','notes','requestedAt','delivery','stage','token','version','trackingEnabled','createdAt','updatedAt'])
-        && text(d.customerId,15) && existsAfter(/databases/$(database)/documents/trackerCustomers/$(d.customerId))
+        && text(d.customerId,20) && existsAfter(/databases/$(database)/documents/trackerCustomers/$(d.customerId))
         && text(d.reference,20) && text(d.title,160) && d.title.size()>0 && validItems(d.items)
         && text(d.artwork,3000) && text(d.notes,3000) && text(d.requestedAt,40)
         && d.delivery in ['pickup','delivery'] && d.stage is int && d.stage>=0 && d.stage<=5
@@ -54,7 +54,7 @@ service cloud.firestore {
     }
     match /trackerCustomers/{id} {
       allow read: if trackerOwner();
-      allow create: if trackerOwner() && id.matches('^[0-9]{10,15}$') && validCustomer(request.resource.data) && request.resource.data.createdAt == request.time;
+      allow create: if trackerOwner() && id.matches('^([0-9]{10,15}|[A-Za-z0-9]{20})$') && validCustomer(request.resource.data) && request.resource.data.createdAt == request.time;
       allow update: if trackerOwner() && validCustomer(request.resource.data) && request.resource.data.createdAt == resource.data.createdAt;
       allow delete: if trackerOwner();
     }

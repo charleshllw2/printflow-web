@@ -1,4 +1,4 @@
-import { collection, doc, onSnapshot, query, where, runTransaction, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore';
+import { collection, doc, getDocs, onSnapshot, query, where, runTransaction, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { phoneKey, trackingToken, type Customer, type Item, type Job } from './model';
 export function watchCustomers(next: (rows: Customer[]) => void, error: (e: Error) => void) {
@@ -7,22 +7,52 @@ export function watchCustomers(next: (rows: Customer[]) => void, error: (e: Erro
 export function watchJobs(customerId: string, next: (rows: Job[]) => void, error: (e: Error) => void) {
  return onSnapshot(query(collection(db, 'trackerJobs'), where('customerId', '==', customerId)), s => next(s.docs.map(d => ({ ...d.data(), id: d.id } as Job)).sort((a,b) => (b.updatedAt?.toDate().getTime() || 0) - (a.updatedAt?.toDate().getTime() || 0))), error);
 }
-export async function saveCustomer(input: Omit<Customer, 'id'>) {
- const id = phoneKey(input.phone), ref = doc(db, 'trackerCustomers', id);
- return runTransaction(db, async tx => {
-  const existing = await tx.get(ref);
-  if (existing.exists()) return { ...existing.data(), id } as Customer;
-  const customer = { name: input.name.trim(), phone: input.phone.trim(), email: input.email.trim() };
-  tx.set(ref, { ...customer, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
-  return { ...customer, id };
- });
-}
-export async function updateCustomerEmail(customerId: string, email: string) {
- const cleanEmail = email.trim();
- if (cleanEmail.length > 254 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(cleanEmail)) {
+function contactDetails(input: Pick<Customer, 'phone' | 'email'>) {
+ const phone = input.phone.trim();
+ const email = input.email.trim();
+ if (phone) phoneKey(phone);
+ if (email && (email.length > 254 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email))) {
   throw new Error('Enter a valid customer email address.');
  }
- await updateDoc(doc(db, 'trackerCustomers', customerId), { email: cleanEmail, updatedAt: serverTimestamp() });
+ return { phone, email };
+}
+
+async function findCustomerByPhone(phone: string, excludeId?: string) {
+ if (!phone) return;
+ const key = phoneKey(phone);
+ const customers = await getDocs(collection(db, 'trackerCustomers'));
+ const match = customers.docs.find(customer => {
+  const existing = customer.data().phone;
+  if (customer.id === excludeId || typeof existing !== 'string' || !existing) return false;
+  try { return phoneKey(existing) === key; } catch { return false; }
+ });
+ if (match) return { ...match.data(), id: match.id } as Customer;
+}
+
+export async function saveCustomer(input: Omit<Customer, 'id'>) {
+ const customer = { name: input.name.trim(), ...contactDetails(input) };
+ const match = await findCustomerByPhone(customer.phone);
+ if (match) return match;
+ const records = collection(db, 'trackerCustomers');
+ const fallback = doc(records);
+ const preferred = customer.phone ? doc(records, phoneKey(customer.phone)) : fallback;
+ return runTransaction(db, async tx => {
+  const existing = await tx.get(preferred);
+  if (existing.exists() && existing.data().phone && phoneKey(existing.data().phone) === preferred.id) {
+   return { ...existing.data(), id: preferred.id } as Customer;
+  }
+  const ref = existing.exists() ? fallback : preferred;
+  tx.set(ref, { ...customer, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  return { ...customer, id: ref.id };
+ });
+}
+
+export async function updateCustomerContact(customerId: string, input: Pick<Customer, 'phone' | 'email'>) {
+ const customer = contactDetails(input);
+ if (await findCustomerByPhone(customer.phone, customerId)) {
+  throw new Error('That phone number is already saved on another customer.');
+ }
+ await updateDoc(doc(db, 'trackerCustomers', customerId), { ...customer, updatedAt: serverTimestamp() });
 }
 export async function createJob(input: { customerId: string; title: string; items: Item[]; artwork: string; notes: string; requestedAt: string; delivery: 'pickup' | 'delivery' }) {
  const ref = doc(collection(db, 'trackerJobs')), token = trackingToken(), reference = 'PF-' + ref.id.slice(0,8).toUpperCase();
