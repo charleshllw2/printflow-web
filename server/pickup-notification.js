@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 const site = 'https://www.printflowstudio.com';
 const escape = value => String(value).replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -20,7 +22,9 @@ export function pickupNotification({ customer, job, paid, amountCents, invoiceUr
   }
   const actionUrl = invoice || tracking;
   const actionLabel = invoice ? 'View & Pay Invoice' : 'View order & pickup details';
-  const heading = 'Your order is ready for pickup.';
+  const heading = 'Your order is ready.';
+  const bannerId = 'printflow-purple-pickup';
+  const banner = readFileSync(new URL('../public/pickup-ready-purple.jpg', import.meta.url), 'base64');
   const document = paid ? 'Payment receipt' : 'Invoice';
   const balance = paid ? 'Amount paid' : 'Amount due';
   const instructions = paid
@@ -34,13 +38,14 @@ export function pickupNotification({ customer, job, paid, amountCents, invoiceUr
     reply_to: 'hello@printflowstudio.com',
     to: [customer.email],
     subject: paid ? 'Your PrintFlow Studio order is ready for pickup' : 'Your PrintFlow Studio order is ready for pickup | Payment due',
+    attachments: [{ filename: 'printflow-purple-pickup.jpg', content: banner, content_id: bannerId }],
     text: [heading, `Hey ${name}, your order is ready.`, `Order #${job.reference}`, document, ...items, `${balance}: ${amount}`, instructions, actionUrl].filter(Boolean).join('\n'),
     html: `<div style="max-width:560px;margin:auto;font:16px Arial,sans-serif;background:#f7f4ee;color:#151218">
-      <div style="background:#090909;color:white;padding:18px;text-align:center;font-size:23px;font-weight:bold">PRINTFLOW STUDIO</div>
-      <img src="${site}/pickup-ready-purple.jpg" alt="Purple DTF artwork revealed under transfer film on a black shirt" width="560" style="display:block;width:100%;height:auto">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td bgcolor="#090909" align="center" style="background-color:#090909;color:#ffffff;padding:18px;font:700 23px Arial,sans-serif"><span style="color:#ffffff">PRINTFLOW STUDIO</span></td></tr></table>
+      <img src="cid:${bannerId}" alt="Purple DTF artwork revealed under transfer film on a black shirt" width="560" style="display:block;width:100%;height:auto">
       <div style="padding:24px">
         <strong style="display:inline-block;background:#b549fa;color:#090909;padding:7px 10px">READY FOR PICKUP</strong>
-        <h1 style="font-size:40px;line-height:1.05;margin:14px 0">${heading}</h1>
+        <h1 style="font-family:Impact,'Arial Black',Arial,sans-serif;font-size:46px;line-height:1.03;margin:14px 0">${heading}</h1>
         <p>Hey ${escape(name)}, your order is ready.</p>
         <p>Order #${escape(job.reference)}</p>
         <div style="border-top:1px solid #ddd;padding-top:12px">

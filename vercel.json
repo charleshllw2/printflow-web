@@ -1,4 +1,5 @@
 {
+  "functions": { "api/tracker-pickup.js": { "includeFiles": "public/pickup-ready-purple.jpg" } },
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
