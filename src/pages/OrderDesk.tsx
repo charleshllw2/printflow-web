@@ -135,6 +135,23 @@ function CustomerJobs({ customer, report }: { customer: Customer; report: (s: st
   </article>)}
  </section>;
 }
+function QuoPreviewCheck({report}: {report:(message:string)=>void}) {
+ const [checking,setChecking]=useState(false);
+ if (!window.location.hostname.includes('-git-preview-printflow-order-texts-')) return null;
+ async function check() {
+  setChecking(true);
+  try {
+   const token=await auth.currentUser?.getIdToken();
+   if (!token) throw new Error('Sign in as the owner first.');
+   const response=await fetch('/api/tracker-quo-preview',{method:'POST',headers:{Authorization:'Bearer '+token}});
+   const data=await response.json();
+   report(data.message || data.error || 'Could not verify Quo.');
+  } catch {report('Could not verify Quo on this preview.');}
+  finally {setChecking(false);}
+ }
+ return <section className="pf-tracker-card"><h2>Quo connection preview</h2><p>This only checks the configured PrintFlow number. No messages are sent.</p><button type="button" disabled={checking} onClick={()=>void check()}>{checking?'Checking…':'Check Quo connection'}</button></section>;
+}
+
 export default function OrderDesk() {
  const [user,setUser]=useState<User|null>(null),[checking,setChecking]=useState(true),[customers,setCustomers]=useState<Customer[]>([]),[selected,setSelected]=useState<Customer|null>(null),[search,setSearch]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false);
  useEffect(()=>onAuthStateChanged(auth,u=>{setUser(u);setChecking(false);}),[]);
@@ -147,7 +164,7 @@ export default function OrderDesk() {
   <p className="pf-eyebrow">OWNER WORKSPACE</p><h1>Orders &amp; customers.</h1>
   {message&&<div role="status" className="pf-tracker-alert">{message}</div>}
   {checking?<p role="status">Checking sign-in…</p>:!user?<section className="pf-tracker-card"><h2>Sign in to your order desk</h2><p>Owner access only. Use charleshllw2@gmail.com.</p><button disabled={busy} onClick={()=>void login()}>Continue with Google</button><details><summary>Use existing website email and password</summary><form onSubmit={login}><label>Email<input name="email" type="email" autoComplete="username" defaultValue="charleshllw2@gmail.com" required/></label><label>Password<input name="password" type="password" autoComplete="current-password" required/></label><button disabled={busy}>Sign in</button></form></details></section>:user.uid!==OWNER_UID?<section className="pf-tracker-card"><h2>Owner account required</h2><p>This account cannot access customers or orders. Sign out and use the owner account.</p></section>:<>
-   <p>Save each customer once, then add their jobs and tap a production stage. Pickup orders can send a receipt or a payment request when marked ready.</p>
+   <QuoPreviewCheck report={setMessage}/><p>Save each customer once, then add their jobs and tap a production stage. Pickup orders can send a receipt or a payment request when marked ready.</p>
    <div className="pf-tracker-grid"><aside><label>Find customer by name or phone<input type="search" value={search} onChange={e=>setSearch(e.target.value)}/></label>
     {!loaded?<p role="status">Loading directory…</p>:<div className="pf-tracker-customers">{filtered.map(c=><button key={c.id} aria-pressed={selected?.id===c.id} onClick={()=>{setSelected(c);setMessage('');}}>{c.name}<br/><small>{c.phone}</small></button>)}{!filtered.length&&<p>No matching customers.</p>}</div>}
     <details className="pf-tracker-card"><summary>Add customer</summary><form onSubmit={addCustomer}><label>Customer name<input name="name" required maxLength={120}/></label><label>Phone (optional)<input name="phone" type="tel" maxLength={32}/></label><label>Email (optional)<input name="email" type="email" maxLength={254}/></label><button disabled={busy}>Save customer</button></form></details>
