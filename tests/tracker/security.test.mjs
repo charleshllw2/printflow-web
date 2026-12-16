@@ -39,3 +39,21 @@ test('owner directory, returning customer history, privacy and realtime isolatio
  const revoke=writeBatch(owner);revoke.update(doc(owner,'trackerJobs','job-one'),{trackingEnabled:false,version:3,updatedAt:serverTimestamp()});revoke.delete(doc(owner,'trackerViews',token));await assertSucceeds(revoke.commit());
  assert.equal((await getDoc(doc(guest,'trackerViews',token))).exists(),false);
 });
+test('notification consent and send reservations stay owner-only and immutable after confirmation',async()=>{
+ const id='A'.repeat(20),t='e'.repeat(64);
+ await assertSucceeds(addJob(id,t));
+ const consent={phone:'+12025550143',allowed:true,recordedAt:serverTimestamp()};
+ await assertFails(setDoc(doc(stranger,'trackerOrderTextConsent',id),consent));
+ await assertFails(setDoc(doc(owner,'trackerOrderTextConsent',id),{...consent,phone:'not-a-phone'}));
+ await assertSucceeds(setDoc(doc(owner,'trackerOrderTextConsent',id),consent));
+ await assertFails(getDoc(doc(guest,'trackerOrderTextConsent',id)));
+ await assertFails(getDocs(collection(owner,'trackerOrderTextConsent')));
+ const reserve={jobId:id,stage:'started',channel:'sms',providerId:''}, docId=id+'_started_sms';
+ await assertFails(setDoc(doc(stranger,'trackerOrderNotifications',docId),reserve));
+ await assertFails(setDoc(doc(owner,'trackerOrderNotifications',id+'_pickup_sms'),reserve));
+ await assertSucceeds(setDoc(doc(owner,'trackerOrderNotifications',docId),reserve));
+ await assertFails(getDoc(doc(guest,'trackerOrderNotifications',docId)));
+ await assertSucceeds(updateDoc(doc(owner,'trackerOrderNotifications',docId),{providerId:'provider-result'}));
+ await assertFails(updateDoc(doc(owner,'trackerOrderNotifications',docId),{providerId:'retry'}));
+ assert.equal(Object.hasOwn((await getDoc(doc(guest,'trackerViews',t))).data(),'phone'),false);
+});

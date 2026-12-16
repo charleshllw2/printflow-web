@@ -66,6 +66,34 @@ service cloud.firestore {
         && request.resource.data.version == resource.data.version + 1;
       allow delete: if trackerOwner() && !existsAfter(/databases/$(database)/documents/trackerViews/$(resource.data.token));
     }
+    match /trackerOrderTextConsent/{id} {
+      allow get: if trackerOwner();
+      allow create, update: if trackerOwner()
+        && id.matches('^[a-zA-Z0-9]{20}$')
+        && exists(/databases/$(database)/documents/trackerJobs/$(id))
+        && request.resource.data.keys().hasOnly(['phone','allowed','recordedAt'])
+        && request.resource.data.phone is string
+        && request.resource.data.phone.matches('^[+]1[2-9][0-9]{9}$')
+        && request.resource.data.allowed is bool
+        && request.resource.data.recordedAt == request.time;
+      allow delete, list: if false;
+    }
+    match /trackerOrderNotifications/{id} {
+      function shape(d) {
+        return d.keys().hasOnly(['jobId','stage','channel','providerId'])
+          && d.jobId is string && d.jobId.matches('^[a-zA-Z0-9]{20}$')
+          && d.stage in ['started','pickup'] && d.channel in ['sms','email']
+          && id == d.jobId + '_' + d.stage + '_' + d.channel
+          && text(d.providerId,128);
+      }
+      allow get: if trackerOwner();
+      allow create: if trackerOwner() && shape(request.resource.data) && request.resource.data.providerId == ''
+        && exists(/databases/$(database)/documents/trackerJobs/$(request.resource.data.jobId));
+      allow update: if trackerOwner() && shape(request.resource.data) && resource.data.providerId == ''
+        && request.resource.data.providerId.size() > 0
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['providerId']);
+      allow list, delete: if false;
+    }
     match /trackerPickupNotifications/{id} {
       allow get: if trackerOwner();
       allow create, update: if trackerOwner()

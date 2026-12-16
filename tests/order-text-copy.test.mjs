@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {orderTextCopy as make} from '../server/order-text-copy.js';
+const s={stage:'started',consent:true,trackingToken:'a'.repeat(64)};
+const p={...s,stage:'pickup',paid:false,amountCents:2400,cashApp:'$Example',venmo:'@Example',stripeUrl:'https://invoice.stripe.com/i/example'};
+test('starts with private tracking and STOP',()=>{assert.match(make(s).content,/track\/[a-f0-9]{64}\nReply STOP to opt out\.$/);});
+test('falls back to email without consent or after STOP',()=>{assert.equal(make({...s,consent:false}).channel,'email'); assert.equal(make({...s,stopped:true}).channel,'email');});
+test('suppresses duplicates and unrelated stages',()=>{assert.equal(make({...s,alreadySent:true}).channel,'none'); assert.equal(make({...s,stage:'oven'}).channel,'none');});
+test('blocks missing tracking and unknown payment state',()=>{assert.equal(make({...s,trackingToken:undefined}).channel,'review'); assert.equal(make({...p,paid:undefined}).channel,'review');});
+test('unpaid includes approved choices and amount',()=>{assert.match(make(p).content,/\$24\.00/); assert.match(make(p).content,/invoice\.stripe\.com.*\nCash App: \$Example\nVenmo: @Example\nPaying cash\? Just reply\./);});
+test('paid excludes all payment details',()=>assert.doesNotMatch(make({...p,paid:true}).content,/Cash|Venmo|stripe|Balance/));
+test('rejects unsafe links, malformed handles and invalid totals',()=>{assert.doesNotMatch(make({...p,stripeUrl:'https://invoice.stripe.com.evil.test',cashApp:'https://fake.example',venmo:'wrong'}).content,/evil|fake|Venmo/);assert.equal(make({...p,amountCents:0}).channel,'review');});

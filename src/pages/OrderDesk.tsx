@@ -6,6 +6,7 @@ import { auth } from '../lib/firebase';
 import { OWNER_UID, STAGES, requestedTime, type Customer, type Item, type Job } from '../tracker/model';
 import { changeJob, createJob, saveCustomer, updateCustomerContact, watchCustomers, watchJobs } from '../tracker/store';
 import '../styles/OrderTracker.css';
+import OrderTextConsentControls from '../tracker/OrderTextConsentControls';
 function CustomerJobs({ customer, report }: { customer: Customer; report: (s: string) => void }) {
  const [pickupJob, setPickupJob] = useState<string | null>(null);
  const [jobs,setJobs] = useState<Job[]>([]), [loading,setLoading] = useState(true), [busy,setBusy] = useState(false), [items,setItems] = useState<Item[]>([{description:'',size:'',quantity:1}]);
@@ -17,15 +18,38 @@ function CustomerJobs({ customer, report }: { customer: Customer; report: (s: st
    form.reset();setItems([{description:'',size:'',quantity:1}]);report('Order saved. Its tracking link is ready to copy below.');
   } catch { report('Order was not saved. Check all fields and your connection, then try again.'); } finally {setBusy(false);}
  }
+ async function orderUpdate(job: Job, stage: 'started'|'pickup', version: number, payment?: {paid:boolean;amountCents:number;invoiceId?:string}) {
+  const user=auth.currentUser;
+  if (!user) throw Error('Sign in to notify the customer.');
+  const response=await fetch('/api/tracker-order-update',{
+   method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${await user.getIdToken()}`},
+   body:JSON.stringify({jobId:job.id,stage,version,...payment}),
+  });
+  const data=await response.json();
+  if (!response.ok) throw Error(data.error || 'Delivery could not be confirmed.');
+  return data as {legacy?:boolean;alreadyNotified?:boolean;result?:Record<string,string|boolean>};
+ }
+ function updateStatus(data:{alreadyNotified?:boolean;result?:Record<string,string|boolean>}) {
+  if(data.alreadyNotified)return 'Order saved. A pickup notification already exists.';
+  const result=data.result??{};
+  const labels=[result.sms==='accepted'?'Text accepted':result.sms==='already-reserved'?'Text already attempted':result.sms==='needs-review'?'Text needs review':'No text sent',
+   result.email==='accepted'?'Email accepted':result.email==='already-reserved'?'Email already attempted':result.email==='needs-review'?'Email needs review':'No email sent'];
+  return 'Order saved. '+(result.review?'Check order details before notifying.':labels.join(' · ')+'.');
+ }
  async function update(job: Job, stage: number, enabled = job.trackingEnabled) {
-  setBusy(true);report('');try {await changeJob(job,stage,enabled);report('Order updated.');}catch(e){report(e instanceof Error?e.message:'Update failed. Please try again.');}finally{setBusy(false);}
+  setBusy(true);report('');try {await changeJob(job,stage,enabled);
+   if(import.meta.env.VITE_TRACKER_ORDER_UPDATES === 'true' && job.stage!==stage && stage===1){
+    const result=await orderUpdate(job,'started',job.version+1);
+    report(result.legacy?'Order updated.':updateStatus(result));
+   }else report('Order updated.');
+  }catch(e){report(e instanceof Error?e.message:'Update failed. Please try again.');}finally{setBusy(false);}
  }
  async function sendPickup(event: FormEvent<HTMLFormElement>, job: Job) {
   event.preventDefault();
   const data = new FormData(event.currentTarget);
   const payment = data.get('paid');
   const total = String(data.get('total'));
-  if (!customer.email) {
+  if (import.meta.env.VITE_TRACKER_ORDER_UPDATES !== 'true' && !customer.email) {
    report('Add the customer’s email under Customer details before sending.');
    return;
   }
@@ -42,6 +66,11 @@ function CustomerJobs({ customer, report }: { customer: Customer; report: (s: st
   report('');
   try {
    if (job.stage !== STAGES.length - 1) await changeJob(job, STAGES.length - 1);
+   if(import.meta.env.VITE_TRACKER_ORDER_UPDATES === 'true'){
+    const result=await orderUpdate(job,'pickup',job.version+(job.stage===STAGES.length-1?0:1),{paid:payment==='yes',amountCents:Math.round(Number(total)*100),invoiceId:payment==='no'?String(data.get('stripeInvoiceId')??'').trim():undefined});
+    if(!result.legacy){report(updateStatus(result));setPickupJob(null);return;}
+    if(!customer.email){report('Order saved. Add an email to send the existing pickup notice.');return;}
+   }
    const result = await fetch('/api/tracker-pickup', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` },
@@ -119,6 +148,7 @@ function CustomerJobs({ customer, report }: { customer: Customer; report: (s: st
    <p className="pf-eyebrow">{job.reference}</p><h3>{job.title}</h3><p>{STAGES[job.stage]} · {job.delivery} · Requested: {requestedTime(job.requestedAt)}</p>
    <ul>{job.items.map((item,i)=><li key={i}>{item.quantity} × {item.description}{item.size?` · ${item.size}`:''}</li>)}</ul>
    {job.artwork&&<p>Artwork: {job.artwork}</p>}{job.notes&&<p>Internal notes: {job.notes}</p>}
+   {(import.meta.env.VITE_ORDER_TEXT_CONSENT_PREVIEW === 'true'||import.meta.env.VITE_TRACKER_ORDER_UPDATES === 'true') && <OrderTextConsentControls jobId={job.id} phone={customer.phone}/>}
    <p>Last updated: {job.updatedAt?.toDate().toLocaleString()||'Saving…'}</p>
    <div className="pf-tracker-actions" role="group" aria-label={`Production stage for ${job.reference}`}>{STAGES.map((stage,i)=><button className="stage-button" key={stage} disabled={busy} aria-pressed={job.stage===i} onClick={()=>i === STAGES.length - 1 && job.delivery === 'pickup' ? setPickupJob(job.id) : void update(job,i)}>{job.delivery === 'pickup' && i === STAGES.length - 1 ? 'Ready for Pickup' : stage}</button>)}</div>
    {job.delivery === 'pickup' && job.stage === STAGES.length - 1 &&
@@ -127,8 +157,9 @@ function CustomerJobs({ customer, report }: { customer: Customer; report: (s: st
     <label>Has the customer paid?<select name="paid" required defaultValue="">
      <option value="" disabled>Select payment status</option><option value="yes">Yes, send receipt</option><option value="no">No, send payment request</option>
     </select></label>
-    <label>Order total (USD)<input name="total" type="number" min="0" max="999999.99" step="0.01" required/></label>
-    <button disabled={busy}>Save and send pickup email</button>
+    <label>{import.meta.env.VITE_TRACKER_ORDER_UPDATES === 'true'?'Amount paid or balance due (USD)':'Order total (USD)'}<input name="total" type="number" min="0" max="999999.99" step="0.01" required/></label>
+    {import.meta.env.VITE_TRACKER_ORDER_UPDATES === 'true' && <label>Existing Stripe invoice ID (optional, unpaid only)<input name="stripeInvoiceId" maxLength={93} placeholder="in_…"/><small>Use an open invoice for this order and customer, with the matching balance and printflowOrderRef in Stripe. Leave blank to skip card payment.</small></label>}
+    <button disabled={busy}>{import.meta.env.VITE_TRACKER_ORDER_UPDATES === 'true'?'Save and notify customer':'Save and send pickup email'}</button>
     <button type="button" disabled={busy} onClick={() => setPickupJob(null)}>Cancel</button>
    </form>}
    {job.trackingEnabled?<><button disabled={busy} onClick={()=>copy(job)}>Copy tracking link</button><a className="pf-tracker-link" href={`/track/${job.token}`} target="_blank" rel="noreferrer">{window.location.origin}/track/{job.token}</a><button disabled={busy} onClick={()=>update(job,job.stage,false)}>Disable tracking link</button></>:<><p>Customer tracking is disabled.</p><button disabled={busy} onClick={()=>update(job,job.stage,true)}>Enable tracking link</button></>}

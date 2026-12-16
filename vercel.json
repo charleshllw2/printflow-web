@@ -1,5 +1,5 @@
 {
-  "functions": { "api/tracker-pickup.js": { "includeFiles": "public/pickup-ready-purple.jpg" } },
+  "functions": { "api/tracker-pickup.js": { "includeFiles": "public/pickup-ready-purple.jpg" }, "api/tracker-order-update.js": { "includeFiles": "server/order-art/*.jpg", "maxDuration": 50 } },
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [

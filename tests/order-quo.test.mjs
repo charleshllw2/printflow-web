@@ -1,0 +1,8 @@
+import {test} from 'node:test'; import assert from 'node:assert/strict'; import {createOrderQuo} from '../server/order-quo.js';
+const phone='+12025550101',fromNumber='+12025550102',fromId='PNfixture',key='placeholder';
+const row=text=>({text,from:phone,to:[fromNumber],phoneNumberId:fromId,direction:'incoming'});
+const ok=data=>new Response(JSON.stringify(data));
+const make=fetchImpl=>createOrderQuo({key,fromId,fromNumber,fetchImpl});
+test('newest STOP blocks; explicit newer START restores eligibility',async()=>{assert.equal(await make(async()=>ok({data:[row('STOP'),row('START')]})).canText(phone),false);assert.equal(await make(async()=>ok({data:[row('START'),row('STOP')]})).canText(phone),true);});
+test('checks older pages and fails closed on malformed or incomplete history',async()=>{let n=0;assert.equal(await make(async()=>++n===1?ok({data:[row('Hello')],nextCursor:'a'}):ok({data:[row('STOP')]})).canText(phone),false);assert.equal(n,2);assert.equal(await make(async()=>ok({data:[],nextCursor:'same'})).canText(phone),false);assert.equal(await make(async()=>ok({data:[{text:'STOP'}]})).canText(phone),false);assert.equal(await make(async()=>{throw Error('unavailable');}).canText(phone),false);});
+test('requires opt-out language and sends to a single consented destination as requested by caller',async()=>{const q=make(async(url,o)=>{assert.equal(url,'https://api.quo.com/messages');assert.deepEqual(JSON.parse(o.body),{from:fromId,to:[phone],content:'PrintFlow Studio. Reply STOP to opt out.'});return ok({data:{id:'ACfixture'}});});await assert.rejects(()=>q.sendSms('Missing stop','k',phone));assert.equal(await q.sendSms('PrintFlow Studio. Reply STOP to opt out.','k',phone),'ACfixture');});
