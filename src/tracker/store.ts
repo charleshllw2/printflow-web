@@ -4,8 +4,10 @@ import { phoneKey, trackingToken, type Customer, type Item, type Job } from './m
 export function watchCustomers(next: (rows: Customer[]) => void, error: (e: Error) => void) {
  return onSnapshot(collection(db, 'trackerCustomers'), s => next(s.docs.map(d => ({ ...d.data(), id: d.id } as Customer)).sort((a,b) => a.name.localeCompare(b.name))), error);
 }
-export function watchJobs(customerId: string, next: (rows: Job[]) => void, error: (e: Error) => void) {
- return onSnapshot(query(collection(db, 'trackerJobs'), where('customerId', '==', customerId)), s => next(s.docs.map(d => ({ ...d.data(), id: d.id } as Job)).sort((a,b) => (b.updatedAt?.toDate().getTime() || 0) - (a.updatedAt?.toDate().getTime() || 0))), error);
+export function watchJobs(customerId: string | null, next: (rows: Job[]) => void, error: (e: Error) => void) {
+ const jobs = collection(db, 'trackerJobs');
+ const source = customerId === null ? jobs : query(jobs, where('customerId', '==', customerId));
+ return onSnapshot(source, s => next(s.docs.map(d => ({ ...d.data(), id: d.id } as Job)).sort((a,b) => (b.updatedAt?.toDate().getTime() || 0) - (a.updatedAt?.toDate().getTime() || 0))), error);
 }
 function contactDetails(input: Pick<Customer, 'phone' | 'email'>) {
  const phone = input.phone.trim();
