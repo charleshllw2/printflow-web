@@ -44,7 +44,7 @@ export default async function handler(req,res) {
       });
       if (!delivery.ok) return res.status(502).json({error:'Quo did not return a delivery status. No text was sent.'});
       const data = (await delivery.json()).data;
-      const match = Array.isArray(data) && data.find(m=>m.direction==='outgoing' && m.phoneNumberId==='PN6g7EuwaC' && m.to?.length===1 && m.to[0]==='+16158525035' && m.content?.startsWith('TEST ONLY | PrintFlow Studio: Your order is ready for pickup. View order: [test link].'));
+      const match = Array.isArray(data) && data.find(m=>m.direction==='outgoing' && m.phoneNumberId==='PN6g7EuwaC' && m.to?.length===1 && m.to[0]==='+16158525035' && m.text?.startsWith('TEST ONLY | PrintFlow Studio: Your order is ready for pickup. View order: [test link].'));
       const status = match?.status;
       const safe = typeof status === 'string' && /^[a-z_-]{2,32}$/i.test(status) ? status : 'unknown';
       return res.status(200).json({status:safe,message:'Quo delivery status: '+safe+'. This check does not send a text.'});
