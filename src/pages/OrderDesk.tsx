@@ -137,19 +137,32 @@ function CustomerJobs({ customer, report }: { customer: Customer; report: (s: st
 }
 function QuoPreviewCheck({report}: {report:(message:string)=>void}) {
  const [checking,setChecking]=useState(false);
+ const [attempted,setAttempted]=useState(()=>{
+  try{return localStorage.getItem('pf-quo-preview-test-attempted')==='yes';}catch{return true;}
+ });
  if (!window.location.hostname.endsWith('.vercel.app')) return null;
- async function check() {
+ async function check(action:'check'|'test') {
   setChecking(true);
   try {
    const token=await auth.currentUser?.getIdToken();
    if (!token) throw new Error('Sign in as the owner first.');
-   const response=await fetch('/api/tracker-quo-preview',{method:'POST',headers:{Authorization:'Bearer '+token}});
+   if (action==='test') {
+    if (localStorage.getItem('pf-quo-preview-test-attempted')==='yes') return;
+    localStorage.setItem('pf-quo-preview-test-attempted','yes'); setAttempted(true);
+   }
+   const response=await fetch('/api/tracker-quo-preview',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action})});
    const data=await response.json();
    report(data.message || data.error || 'Could not verify Quo.');
-  } catch {report('Could not verify Quo on this preview.');}
+  } catch {report(action==='test'?'Test delivery could not be confirmed here. Check your phone and Quo before retrying.':'Could not verify Quo on this preview.');}
   finally {setChecking(false);}
  }
- return <section className="pf-tracker-card"><h2>Quo connection preview</h2><p>This only checks the configured PrintFlow number. No messages are sent.</p><button type="button" disabled={checking} onClick={()=>void check()}>{checking?'Checking…':'Check Quo connection'}</button></section>;
+ return <section className="pf-tracker-card"><h2>Quo connection preview</h2>
+  <button type="button" disabled={checking} onClick={()=>void check('check')}>Check Quo connection</button>
+  <h3>Send one test to your Google Voice number</h3>
+  <p>From <strong>(423) 558-3692</strong> to <strong>(615) 852-5035</strong>. No real order or payment link.</p>
+  <blockquote>TEST ONLY | PrintFlow Studio: Your order is ready for pickup. View order: [test link]. Need another way to pay? Reply and tell us what works for you. Reply STOP to opt out.</blockquote>
+  <button type="button" disabled={checking||attempted} onClick={()=>void check('test')}>{attempted?'Test already attempted':'Send one test to 5035'}</button>
+ </section>;
 }
 
 export default function OrderDesk() {
