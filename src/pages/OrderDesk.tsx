@@ -138,7 +138,7 @@ function CustomerJobs({ customer, report }: { customer: Customer; report: (s: st
 function QuoPreviewCheck({report}: {report:(message:string)=>void}) {
  const [checking,setChecking]=useState(false);
  const [attempted,setAttempted]=useState(()=>{
-  try{return localStorage.getItem('pf-quo-preview-test-attempted')==='yes';}catch{return true;}
+  try{return localStorage.getItem('pf-quo-preview-test-after-start')==='yes';}catch{return true;}
  });
  if (!window.location.hostname.endsWith('.vercel.app')) return null;
  async function check(action:'check'|'delivery'|'test') {
@@ -147,8 +147,8 @@ function QuoPreviewCheck({report}: {report:(message:string)=>void}) {
    const token=await auth.currentUser?.getIdToken();
    if (!token) throw new Error('Sign in as the owner first.');
    if (action==='test') {
-    if (localStorage.getItem('pf-quo-preview-test-attempted')==='yes') return;
-    localStorage.setItem('pf-quo-preview-test-attempted','yes'); setAttempted(true);
+    if (localStorage.getItem('pf-quo-preview-test-after-start')==='yes') return;
+    localStorage.setItem('pf-quo-preview-test-after-start','yes'); setAttempted(true);
    }
    const response=await fetch('/api/tracker-quo-preview',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action})});
    const data=await response.json();
@@ -162,7 +162,7 @@ function QuoPreviewCheck({report}: {report:(message:string)=>void}) {
   <h3>Send one test to your Google Voice number</h3>
   <p>From <strong>(423) 558-3692</strong> to <strong>(615) 852-5035</strong>. No real order or payment link.</p>
   <blockquote>TEST ONLY | PrintFlow Studio: Your order is ready for pickup. View order: [test link]. Need another way to pay? Reply and tell us what works for you. Reply STOP to opt out.</blockquote>
-  <button type="button" disabled={checking||attempted} onClick={()=>void check('test')}>{attempted?'Test already attempted':'Send one test to 5035'}</button>
+  <button type="button" disabled={checking||attempted} onClick={()=>void check('test')}>{attempted?'Test already attempted':'Send one retry to 5035'}</button>
  </section>;
 }
 
