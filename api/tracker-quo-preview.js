@@ -1,0 +1,43 @@
+import { verify } from 'node:crypto';
+
+const project = 'printflow-studio-e4a98';
+const owner = 'WH28CTpx3kaOk5prZp9EO4DfVTw1';
+async function isOwner(authorization) {
+  if (typeof authorization !== 'string' || !/^Bearer [A-Za-z0-9_.-]{20,4096}$/.test(authorization)) return false;
+  const tokens = authorization.slice(7).split('.');
+  if (tokens.length !== 3) return false;
+  const [header, claims, signature] = tokens;
+  const decode = input => JSON.parse(Buffer.from(input, 'base64url').toString('utf8'));
+  const h = decode(header), c = decode(claims), now = Math.floor(Date.now()/1000);
+  if (h.alg !== 'RS256' || typeof h.kid !== 'string' ||
+      c.aud !== project || c.iss !== 'https://securetoken.google.com/'+project ||
+      c.sub !== owner || !Number.isInteger(c.exp) || c.exp <= now ||
+      !Number.isInteger(c.iat) || c.iat > now + 30 ||
+      !Number.isInteger(c.auth_time) || c.auth_time > now + 30) return false;
+  const certs = await fetch('https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com',
+    {signal:AbortSignal.timeout(5000),redirect:'error'});
+  if (!certs.ok) return false;
+  const all = await certs.json();
+  if (!Object.hasOwn(all,h.kid) || typeof all[h.kid] !== 'string') return false;
+  return verify('RSA-SHA256', Buffer.from(header+'.'+claims), all[h.kid], Buffer.from(signature,'base64url'));
+}
+
+export default async function handler(req,res) {
+  res.setHeader('Cache-Control','no-store');
+  if (process.env.VERCEL_ENV !== 'preview' || process.env.VERCEL_GIT_COMMIT_REF !== 'preview/printflow-order-texts') return res.status(404).end();
+  if (req.method !== 'POST') { res.setHeader('Allow','POST'); return res.status(405).end(); }
+  if (!await isOwner(req.headers.authorization).catch(()=>false)) return res.status(401).json({error:'Owner sign-in required.'});
+  if (!process.env.QUO_API_KEY) return res.status(503).json({error:'No Quo key is configured for this preview.'});
+  try {
+    const result = await fetch('https://api.quo.com/phone-numbers/PN6g7EuwaC', {
+      headers:{ Authorization:process.env.QUO_API_KEY, 'Quo-Api-Version':'2026-03-30' },
+      signal:AbortSignal.timeout(7000),redirect:'error'
+    });
+    if (!result.ok) return res.status(502).json({error:'Quo did not confirm access to the PrintFlow number.'});
+    const phone = (await result.json()).data;
+    if (phone?.id !== 'PN6g7EuwaC') return res.status(502).json({error:'Quo returned an unexpected number.'});
+    return res.status(200).json({connected:true,message:'Quo key can access the PrintFlow number. No texts sent.'});
+  } catch {
+    return res.status(502).json({error:'Could not confirm Quo access.'});
+  }
+}
