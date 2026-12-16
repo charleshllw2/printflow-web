@@ -33,8 +33,8 @@ function CustomerJobs({ customer, report }: { customer: Customer; report: (s: st
  return <section><h2>{customer.name}</h2><p>{customer.phone || 'No phone saved'} · {customer.email || 'No email saved'}</p>
   <details className="pf-tracker-card"><summary>Customer details</summary>
    <form key={`${customer.phone}|${customer.email}`} onSubmit={event => void saveContact(event)}>
-    <label>Customer phone<input name="phone" type="tel" defaultValue={customer.phone} maxLength={32}/></label>
-    <label>Customer email<input name="email" type="email" defaultValue={customer.email} maxLength={254}/></label>
+    <label>Customer phone (optional)<input name="phone" type="tel" defaultValue={customer.phone} maxLength={32}/></label>
+    <label>Customer email (optional)<input name="email" type="email" defaultValue={customer.email} maxLength={254}/></label>
     <button disabled={busy}>Save contact details</button>
    </form>
   </details>
@@ -59,6 +59,7 @@ function CustomerJobs({ customer, report }: { customer: Customer; report: (s: st
 }
 
 function OrderRow({ job, customer, reportOrder }: { job: Job; customer?: Customer; reportOrder: (message: string) => void }) {
+ const hasContact = Boolean(customer?.email || customer?.phone);
  const [pickupOpen, setPickupOpen] = useState(false);
  const [expanded, setExpanded] = useState(false);
  const [busy, setBusy] = useState(false);
@@ -83,10 +84,12 @@ function OrderRow({ job, customer, reportOrder }: { job: Job; customer?: Custome
  }
  async function update(job: Job, stage: number, enabled = job.trackingEnabled) {
   setBusy(true);report('');try {await changeJob(job,stage,enabled);
-   if(import.meta.env.VITE_TRACKER_ORDER_UPDATES === 'true' && job.stage!==stage && stage===1){
+   if(import.meta.env.VITE_TRACKER_ORDER_UPDATES === 'true' && hasContact && job.stage!==stage && stage===1){
     const result=await orderUpdate(job,'started',job.version+1);
     report(result.legacy?'Order updated.':updateStatus(result));
-   }else report('Order updated.');
+   }else report(!hasContact && enabled && job.stage !== stage
+    ? 'Order updated. Use Details → Copy tracking link to share it in your conversation.'
+    : 'Order updated.');
   }catch(e){report(e instanceof Error?e.message:'Update failed. Please try again.');}finally{setBusy(false);}
  }
  async function sendPickup(event: FormEvent<HTMLFormElement>, job: Job) {
@@ -150,11 +153,11 @@ function OrderRow({ job, customer, reportOrder }: { job: Job; customer?: Custome
    setBusy(false);
   }
  }
- async function copy(job: Job) {const url=`${window.location.origin}/track/${job.token}`;try{await navigator.clipboard.writeText(url);report('Tracking link copied. Share it manually with this customer.');}catch{report('Copy was unavailable. Select and copy the tracking link shown below.');}}
+ async function copy(job: Job) {const url=`${window.location.origin}/track/${job.token}`;try{await navigator.clipboard.writeText(url);report('Tracking link copied. Paste it into your conversation with the customer.');}catch{report('Copy was unavailable. Select and copy the tracking link shown below.');}}
 
  function selectStage(stage: number) {
   report('');
-  if (job.delivery === 'pickup' && stage === STAGES.length - 1) {
+  if (hasContact && job.delivery === 'pickup' && stage === STAGES.length - 1) {
    setPickupOpen(true);
   } else {
    setPickupOpen(false);
@@ -178,16 +181,16 @@ function OrderRow({ job, customer, reportOrder }: { job: Job; customer?: Custome
    {expanded && <>
    <ul>{job.items.map((item,i)=><li key={i}>{item.quantity} × {item.description}{item.size?` · ${item.size}`:''}</li>)}</ul>
    {job.artwork&&<p>Artwork: {job.artwork}</p>}{job.notes&&<p>Internal notes: {job.notes}</p>}
-   {(import.meta.env.VITE_ORDER_TEXT_CONSENT_PREVIEW === 'true'||import.meta.env.VITE_TRACKER_ORDER_UPDATES === 'true') && customer && <OrderTextConsentControls jobId={job.id} phone={customer.phone}/>} 
+   {(import.meta.env.VITE_ORDER_TEXT_CONSENT_PREVIEW === 'true'||import.meta.env.VITE_TRACKER_ORDER_UPDATES === 'true') && customer?.phone && <OrderTextConsentControls jobId={job.id} phone={customer.phone}/>} 
    <p>Last updated: {job.updatedAt?.toDate().toLocaleString()||'Saving…'}</p>
-   {customer && job.delivery === 'pickup' && job.stage === STAGES.length - 1 &&
+   {hasContact && job.delivery === 'pickup' && job.stage === STAGES.length - 1 &&
     <button disabled={busy} onClick={() => void checkPickup(job)}>Check payment &amp; email status</button>}
 
    {customer && job.delivery === 'pickup' && job.stage === STAGES.length - 1 && <button disabled={busy} onClick={() => setPickupOpen(true)}>Notify customer</button>}
    {job.trackingEnabled?<><button disabled={busy} onClick={()=>copy(job)}>Copy tracking link</button><a className="pf-tracker-link" href={`/track/${job.token}`} target="_blank" rel="noreferrer">{window.location.origin}/track/{job.token}</a><button disabled={busy} onClick={()=>update(job,job.stage,false)}>Disable tracking link</button></>:<><p>Customer tracking is disabled.</p><button disabled={busy} onClick={()=>update(job,job.stage,true)}>Enable tracking link</button></>}
 
    </>}
-   {pickupOpen && <form onSubmit={event => void sendPickup(event, job)}>
+   {pickupOpen && hasContact && <form onSubmit={event => void sendPickup(event, job)}>
     <label>Has the customer paid?<select name="paid" required defaultValue="">
      <option value="" disabled>Select payment status</option><option value="yes">Yes, send receipt</option><option value="no">No, send payment request</option>
     </select></label>
@@ -249,7 +252,7 @@ export default function OrderDesk() {
    <h2>Customers &amp; new orders</h2>
    <div className="pf-tracker-grid"><aside><label>Find customer by name or phone<input type="search" value={search} onChange={e=>setSearch(e.target.value)}/></label>
     {!loaded?<p role="status">Loading directory…</p>:<div className="pf-tracker-customers">{filtered.map(c=><button key={c.id} aria-pressed={selected?.id===c.id} onClick={()=>{setSelected(c);setMessage('');}}>{c.name}<br/><small>{c.phone}</small></button>)}{!filtered.length&&<p>No matching customers.</p>}</div>}
-    <details className="pf-tracker-card"><summary>Add customer</summary><form onSubmit={addCustomer}><label>Customer name<input name="name" required maxLength={120}/></label><label>Phone (optional)<input name="phone" type="tel" maxLength={32}/></label><label>Email (optional)<input name="email" type="email" maxLength={254}/></label><button disabled={busy}>Save customer</button></form></details>
+    <details className="pf-tracker-card"><summary>Add customer</summary><form onSubmit={addCustomer}><p>Only a name is required. For Facebook or Instagram orders, leave both contact fields blank and share the tracking link in your conversation.</p><label>First and last name<input name="name" required maxLength={120}/></label><label>Phone (optional)<input name="phone" type="tel" maxLength={32}/></label><label>Email (optional)<input name="email" type="email" maxLength={254}/></label><button disabled={busy}>Save customer</button></form></details>
    </aside>{selected?<CustomerJobs key={selected.id} customer={customers.find(customer => customer.id === selected.id) ?? selected} report={setMessage}/>:<section className="pf-tracker-card"><h2>Select a customer</h2><p>Find a returning customer or add someone new to edit contact details and create an order.</p></section>}</div>
   </>}
  </main>;
