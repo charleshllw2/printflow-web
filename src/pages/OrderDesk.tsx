@@ -137,7 +137,7 @@ function CustomerJobs({ customer, report }: { customer: Customer; report: (s: st
 }
 function QuoPreviewCheck({report}: {report:(message:string)=>void}) {
  const [checking,setChecking]=useState(false);
- if (!window.location.hostname.includes('-git-preview-printflow-order-texts-')) return null;
+ if (!window.location.hostname.endsWith('.vercel.app')) return null;
  async function check() {
   setChecking(true);
   try {
