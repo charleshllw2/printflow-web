@@ -36,6 +36,19 @@ export default async function handler(req,res) {
     if (!result.ok) return res.status(502).json({error:'Quo did not confirm access to the PrintFlow number.'});
     const phone = (await result.json()).data;
     if (phone?.id !== 'PN6g7EuwaC') return res.status(502).json({error:'Quo returned an unexpected number.'});
+    if (req.body?.action === 'delivery') {
+      const query = new URLSearchParams({phoneNumberId:'PN6g7EuwaC',to:'+16158525035',direction:'outgoing',limit:'10'});
+      const delivery = await fetch('https://api.quo.com/messages?'+query, {
+        headers:{Authorization:process.env.QUO_API_KEY,'Quo-Api-Version':'2026-03-30'},
+        signal:AbortSignal.timeout(7000),redirect:'error'
+      });
+      if (!delivery.ok) return res.status(502).json({error:'Quo did not return a delivery status. No text was sent.'});
+      const data = (await delivery.json()).data;
+      const match = Array.isArray(data) && data.find(m=>m.direction==='outgoing' && m.phoneNumberId==='PN6g7EuwaC' && m.to?.length===1 && m.to[0]==='+16158525035' && m.content?.startsWith('TEST ONLY | PrintFlow Studio: Your order is ready for pickup. View order: [test link].'));
+      const status = match?.status;
+      const safe = typeof status === 'string' && /^[a-z_-]{2,32}$/i.test(status) ? status : 'unknown';
+      return res.status(200).json({status:safe,message:'Quo delivery status: '+safe+'. This check does not send a text.'});
+    }
     if (req.body?.action === 'test') {
       const content = 'TEST ONLY | PrintFlow Studio: Your order is ready for pickup. View order: [test link]. Need another way to pay? Reply and tell us what works for you. Reply STOP to opt out.';
       const out = await fetch('https://api.quo.com/messages', {
