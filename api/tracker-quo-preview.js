@@ -36,6 +36,18 @@ export default async function handler(req,res) {
     if (!result.ok) return res.status(502).json({error:'Quo did not confirm access to the PrintFlow number.'});
     const phone = (await result.json()).data;
     if (phone?.id !== 'PN6g7EuwaC') return res.status(502).json({error:'Quo returned an unexpected number.'});
+    if (req.body?.action === 'test') {
+      const content = 'TEST ONLY | PrintFlow Studio: Your order is ready for pickup. View order: [test link]. Need another way to pay? Reply and tell us what works for you. Reply STOP to opt out.';
+      const out = await fetch('https://api.quo.com/messages', {
+        method:'POST', headers:{Authorization:process.env.QUO_API_KEY,'Quo-Api-Version':'2026-03-30','Content-Type':'application/json'},
+        body:JSON.stringify({content,from:'PN6g7EuwaC',to:['+16158525035']}),
+        signal:AbortSignal.timeout(7000),redirect:'error'
+      });
+      if (!out.ok) return res.status(502).json({error:'Quo did not confirm the test text. Check the Quo inbox before retrying.'});
+      const message = (await out.json()).data;
+      if (!message?.id) return res.status(502).json({error:'The test send could not be confirmed. Do not retry yet.'});
+      return res.status(200).json({accepted:true,message:'Quo accepted the test text to your Google Voice number ending in 5035. No customer was contacted.'});
+    }
     return res.status(200).json({connected:true,message:'Quo key can access the PrintFlow number. No texts sent.'});
   } catch {
     return res.status(502).json({error:'Could not confirm Quo access.'});
