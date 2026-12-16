@@ -36,6 +36,24 @@ export default async function handler(req,res) {
     if (!result.ok) return res.status(502).json({error:'Quo did not confirm access to the PrintFlow number.'});
     const phone = (await result.json()).data;
     if (phone?.id !== 'PN6g7EuwaC') return res.status(502).json({error:'Quo returned an unexpected number.'});
+    if (req.body?.action === 'optout' || req.body?.action === 'test') {
+      const filters = new URLSearchParams({phoneNumberId:'PN6g7EuwaC',from:'+16158525035',direction:'incoming',limit:'30'});
+      const inbound = await fetch('https://api.quo.com/messages?'+filters, {
+        headers:{Authorization:process.env.QUO_API_KEY,'Quo-Api-Version':'2026-03-30'},
+        signal:AbortSignal.timeout(7000),redirect:'error'
+      });
+      if (!inbound.ok) return res.status(502).json({error:'Could not verify the test number’s opt-out status. No text sent.'});
+      const {data,nextCursor} = await inbound.json();
+      if (!Array.isArray(data)) return res.status(502).json({error:'Quo did not return test history. No text sent.'});
+      const keyword = data.filter(m=>m.direction==='incoming' && m.phoneNumberId==='PN6g7EuwaC' && m.from==='+16158525035')
+        .sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt))
+        .map(m=>typeof m.text==='string'?m.text.trim().toUpperCase():'')
+        .find(s=>/^(STOP|STOPALL|UNSUBSCRIBE|CANCEL|END|QUIT|REVOKE|OPT OUT|START|UNSTOP)$/.test(s));
+      const blocked = Boolean(keyword && !/^(START|UNSTOP)$/.test(keyword));
+      if (blocked) return res.status(200).json({blocked:true,message:'STOP verified: Order Desk would suppress texts to your Google Voice number. No text sent.'});
+      if (!keyword && nextCursor) return res.status(409).json({error:'Opt-out history is incomplete. No text sent.'});
+      if (req.body?.action === 'optout') return res.status(200).json({blocked:false,message:'No current STOP found in the test history. No text sent.'});
+    }
     if (req.body?.action === 'delivery') {
       const query = new URLSearchParams({phoneNumberId:'PN6g7EuwaC',to:'+16158525035',direction:'outgoing',limit:'10'});
       const delivery = await fetch('https://api.quo.com/messages?'+query, {
