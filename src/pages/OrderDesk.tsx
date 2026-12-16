@@ -141,7 +141,7 @@ function QuoPreviewCheck({report}: {report:(message:string)=>void}) {
   try{return localStorage.getItem('pf-quo-preview-test-attempted')==='yes';}catch{return true;}
  });
  if (!window.location.hostname.endsWith('.vercel.app')) return null;
- async function check(action:'check'|'test') {
+ async function check(action:'check'|'delivery'|'test') {
   setChecking(true);
   try {
    const token=await auth.currentUser?.getIdToken();
@@ -158,6 +158,7 @@ function QuoPreviewCheck({report}: {report:(message:string)=>void}) {
  }
  return <section className="pf-tracker-card"><h2>Quo connection preview</h2>
   <button type="button" disabled={checking} onClick={()=>void check('check')}>Check Quo connection</button>
+  <button type="button" disabled={checking} onClick={()=>void check('delivery')}>Check test delivery</button>
   <h3>Send one test to your Google Voice number</h3>
   <p>From <strong>(423) 558-3692</strong> to <strong>(615) 852-5035</strong>. No real order or payment link.</p>
   <blockquote>TEST ONLY | PrintFlow Studio: Your order is ready for pickup. View order: [test link]. Need another way to pay? Reply and tell us what works for you. Reply STOP to opt out.</blockquote>
