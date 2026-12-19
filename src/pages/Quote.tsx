@@ -72,6 +72,7 @@ export default function Quote() {
   const [sizeBreakdown, setSizeBreakdown] = useState("");
   const [garmentColors, setGarmentColors] = useState("");
   const [contactNotes, setContactNotes] = useState("");
+  const [emailMarketingOptIn, setEmailMarketingOptIn] = useState(false);
   const [fileError, setFileError] = useState("");
 
   const handleNext = (currentStepName: string) => {
@@ -113,6 +114,7 @@ export default function Quote() {
         quantity, purpose, locations, artworkStatus, dateNeeded: date,
         deliveryMethod: delivery, contactName: contactName.trim(), contactEmail: contactEmail.trim(), contactPhone,
         contactOrg,
+        emailMarketingConsent: emailMarketingOptIn ? 'yes' : 'no',
         notes: [
           ...prefilledNoteParts,
           occasion && `Occasion: ${occasion.slice(0, 120)}`,
@@ -281,6 +283,16 @@ export default function Quote() {
             </div>
 
             {error && <p className="quote-error" role="alert">{error}</p>}
+
+            <div style={{ marginBottom: "16px" }}>
+              <label style={{ display: "flex", alignItems: "flex-start", gap: "10px", cursor: "pointer" }}>
+                <input type="checkbox" checked={emailMarketingOptIn} onChange={e => setEmailMarketingOptIn(e.target.checked)} aria-describedby="quote-marketing-details" style={{ width: "18px", height: "18px", flexShrink: 0, marginTop: "3px" }} />
+                <span>Email me PrintFlow Studio news and offers.</span>
+              </label>
+              <p id="quote-marketing-details" className="quote-subtext" style={{ margin: "6px 0 0 28px" }}>
+                Optional. You can request a quote without subscribing. Unsubscribe anytime. <Link to="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>
+              </p>
+            </div>
 
             <button type="submit" className="btn btn-primary quote-submit-btn" disabled={isSubmitting || !contactName || !contactEmail}>
               {isSubmitting ? "SUBMITTING..." : "GET MY QUOTE"}

@@ -33,6 +33,7 @@ function validate(body) {
     clean[key] = value;
   }
   if (clean.kind === 'quote' && (!clean.quantity || !clean.purpose || !clean.locations || !clean.artworkStatus || !clean.dateNeeded || !clean.deliveryMethod)) fail('Please complete each quote step.');
+  if (clean.kind === 'quote') clean.emailMarketingConsent = body.emailMarketingConsent === 'yes';
   if (clean.kind === 'contact' && !clean.notes) fail('Please enter your message.');
   if (clean.dateNeeded && (!/^\d{4}-\d{2}-\d{2}$/.test(clean.dateNeeded) || (!Number.isFinite(Date.parse(clean.dateNeeded)) || new Date(clean.dateNeeded).toISOString().slice(0, 10) !== clean.dateNeeded))) fail('Please select a valid date.');
   let attachment;
@@ -83,7 +84,7 @@ export default async function handler(request, response) {
   const message = {
     from: 'PrintFlow Studio Website <website@printflowstudio.com>', to: [RECIPIENT],
     reply_to: clean.contactEmail, subject: `${titles[clean.kind]} — ${clean.contactName}`,
-    text: [`${titles[clean.kind]}\n`, `Name: ${clean.contactName}`, `Email: ${clean.contactEmail}`, ...Object.entries(fields).filter(([key]) => clean[key]).map(([key, label]) => `${label}: ${clean[key]}`), `\nReference: ${clean.requestId}`, 'Source: https://www.printflowstudio.com', attachment ? `Artwork attached: ${attachment.filename}` : 'No artwork attached.'].join('\n'),
+    text: [`${titles[clean.kind]}\n`, `Name: ${clean.contactName}`, `Email: ${clean.contactEmail}`, ...(clean.kind === 'quote' ? [`Quote-form email marketing consent (v1): ${clean.emailMarketingConsent ? 'Opted in' : 'Not opted in'}`] : []), ...Object.entries(fields).filter(([key]) => clean[key]).map(([key, label]) => `${label}: ${clean[key]}`), `\nReference: ${clean.requestId}`, 'Source: https://www.printflowstudio.com', attachment ? `Artwork attached: ${attachment.filename}` : 'No artwork attached.'].join('\n'),
     ...(attachment ? { attachments: [attachment] } : {}),
   };
   const fingerprint = createHash('sha256').update(JSON.stringify(message)).digest('hex').slice(0, 24);
