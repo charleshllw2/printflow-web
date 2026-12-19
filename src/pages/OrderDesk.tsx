@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { GoogleAuthProvider, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signOut, type User } from 'firebase/auth';
@@ -60,7 +60,8 @@ function CustomerJobs({ customer, report }: { customer: Customer; report: (s: st
 
 function PaymentReceipt({ job, customer }: { job: Job; customer: Customer }) {
  const [status, setStatus] = useState('');
- const [receipt, setReceipt] = useState<{ subject: string; body: string } | null>(null);
+ const [receipt, setReceipt] = useState<{ subject: string; body: string; amount: string; date: string; method: string; kind: string; items: string[]; note: string } | null>(null);
+ const receiptCard = useRef<HTMLElement>(null);
  const dateParts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
  const today = ['year', 'month', 'day'].map(type => dateParts.find(part => part.type === type)?.value).join('-');
 
@@ -75,6 +76,7 @@ function PaymentReceipt({ job, customer }: { job: Job; customer: Customer }) {
   const formatted = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
   const dateLabel = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date + 'T00:00:00Z'));
   const items = job.items.map(item => item.quantity + ' × ' + item.description + (item.size ? ' · ' + item.size : ''));
+  const note = String(data.get('note') ?? '').trim();
   const subject = 'PrintFlow Studio payment receipt · ' + job.reference;
   const body = [
    'Payment receipt',
@@ -88,25 +90,39 @@ function PaymentReceipt({ job, customer }: { job: Job; customer: Customer }) {
    '',
    ...items,
    '',
+   ...(note ? ['Note: ' + note, ''] : []),
    'Thank you for choosing PrintFlow Studio.',
    'printflowstudio.com',
   ].join('\n');
   setStatus('');
-  setReceipt({ subject, body });
+  setReceipt({ subject, body, amount: formatted, date: dateLabel, method, kind, items, note });
  }
 
  async function copyReceipt() {
   if (!receipt) return;
+  const plain = 'PrintFlow Studio\n\n' + receipt.body;
   try {
-   await navigator.clipboard.writeText('PrintFlow Studio\n\n' + receipt.body);
+   if (receiptCard.current && typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
+    await navigator.clipboard.write([new ClipboardItem({
+     'text/html': new Blob([receiptCard.current.outerHTML], { type: 'text/html' }),
+     'text/plain': new Blob([plain], { type: 'text/plain' }),
+    })]);
+    setStatus('Branded receipt copied. Paste it into your email composer.');
+    return;
+   }
+  } catch {
+   // Fall back to plain text when the browser blocks formatted clipboard content.
+  }
+  try {
+   await navigator.clipboard.writeText(plain);
    setStatus('Receipt copied. Paste it into your conversation with the customer.');
   } catch {
    setStatus('Select the receipt text above to copy it manually.');
   }
  }
 
- function printReceipt() {
-  if (!receipt) return;
+ async function printReceipt() {
+  if (!receipt || !receiptCard.current) return;
   const preview = window.open('', '_blank');
   if (!preview) {
    setStatus('Allow pop-ups for this site to print the receipt.');
@@ -115,16 +131,18 @@ function PaymentReceipt({ job, customer }: { job: Job; customer: Customer }) {
   preview.opener = null;
   const doc = preview.document;
   doc.title = receipt.subject;
-  const sheet = doc.createElement('main');
-  sheet.style.cssText = 'margin:40px auto;max-width:620px;padding:20px;color:#161616;font:16px/1.55 system-ui,sans-serif';
-  const heading = doc.createElement('h1');
-  heading.textContent = 'PrintFlow Studio';
-  const body = doc.createElement('div');
-  body.style.whiteSpace = 'pre-wrap';
-  body.style.overflowWrap = 'anywhere';
-  body.textContent = receipt.body;
-  sheet.append(heading, body);
+  const sheet = doc.importNode(receiptCard.current, true);
+  doc.body.style.cssText = 'margin:0;padding:16px;print-color-adjust:exact;-webkit-print-color-adjust:exact';
   doc.body.replaceChildren(sheet);
+  const artwork = sheet.querySelector('img');
+  if (artwork) {
+   try {
+    await artwork.decode();
+   } catch {
+    artwork.remove();
+   }
+  }
+  if (preview.closed) return;
   preview.focus();
   preview.print();
  }
@@ -147,15 +165,34 @@ function PaymentReceipt({ job, customer }: { job: Job; customer: Customer }) {
     <option>Deposit</option>
     <option>Partial payment</option>
    </select></label>
+   <label>Note to customer (optional)<textarea name="note" rows={3} maxLength={500} /></label>
    <button type="submit">Preview receipt</button>
   </form>
   {receipt && <section aria-label="Payment receipt preview">
-   <h3>PrintFlow Studio</h3>
-   <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{receipt.body}</p>
+   <article ref={receiptCard} style={{ maxWidth: 560, margin: '16px auto', font: '16px/1.45 Arial, sans-serif', backgroundColor: '#f7f4ee', color: '#151218', overflowWrap: 'anywhere' }}>
+    <div style={{ backgroundColor: '#090909', color: '#fff', textAlign: 'center', padding: 18, fontSize: 23, fontWeight: 700 }}>PRINTFLOW STUDIO</div>
+    <img src="https://www.printflowstudio.com/pickup-ready-purple.jpg" alt="Purple DTF artwork revealed under transfer film on a black shirt" width={560} style={{ display: 'block', width: '100%', height: 'auto' }} />
+    <div style={{ padding: 24 }}>
+     <strong style={{ display: 'inline-block', backgroundColor: '#b549fa', color: '#090909', padding: '7px 10px' }}>PAYMENT RECEIPT</strong>
+     <h3 style={{ font: '36px/1.05 Impact, Arial Black, Arial, sans-serif', color: '#151218', margin: '14px 0' }}>Payment received.</h3>
+     <p>Thank you, {customer.name}.</p>
+     <div style={{ backgroundColor: '#fff', color: '#151218', padding: 16, borderLeft: '4px solid #b549fa' }}>
+      <div>Amount received</div>
+      <strong style={{ fontSize: 29 }}>{receipt.amount}</strong>
+     </div>
+     <p><strong>Order</strong> {job.reference}<br /><strong>Payment date</strong> {receipt.date}<br /><strong>Payment method</strong> {receipt.method}<br /><strong>Payment type</strong> {receipt.kind}</p>
+     {receipt.items.length > 0 && <div style={{ borderTop: '1px solid #d8cedd', paddingTop: 12 }}>
+      <strong>Order items</strong>
+      <ul>{receipt.items.map((item, index) => <li key={index}>{item}</li>)}</ul>
+     </div>}
+     {receipt.note && <p style={{ whiteSpace: 'pre-wrap' }}><strong>Note</strong><br />{receipt.note}</p>}
+     <p style={{ textAlign: 'center', fontSize: 13 }}>PrintFlow Studio · Chattanooga, TN<br />printflowstudio.com</p>
+    </div>
+   </article>
    <div className="pf-tracker-actions">
     <button type="button" onClick={printReceipt}>Print / Save PDF</button>
     <button type="button" onClick={() => void copyReceipt()}>Copy receipt</button>
-    {customer.email && <a className="pf-tracker-link" href={'mailto:' + encodeURIComponent(customer.email) + '?subject=' + encodeURIComponent(receipt.subject) + '&body=' + encodeURIComponent(receipt.body)}>Open email draft</a>}
+    {customer.email && <a className="pf-tracker-link" href={'mailto:' + encodeURIComponent(customer.email) + '?subject=' + encodeURIComponent(receipt.subject) + '&body=' + encodeURIComponent(receipt.body)}>Open plain-text email draft</a>}
    </div>
   </section>}
   <p role="status">{status}</p>
