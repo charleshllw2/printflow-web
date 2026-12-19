@@ -58,6 +58,110 @@ function CustomerJobs({ customer, report }: { customer: Customer; report: (s: st
  </section>;
 }
 
+function PaymentReceipt({ job, customer }: { job: Job; customer: Customer }) {
+ const [status, setStatus] = useState('');
+ const [receipt, setReceipt] = useState<{ subject: string; body: string } | null>(null);
+ const dateParts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+ const today = ['year', 'month', 'day'].map(type => dateParts.find(part => part.type === type)?.value).join('-');
+
+ function prepare(event: FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+  const data = new FormData(event.currentTarget);
+  const amount = Number(data.get('amount'));
+  const date = String(data.get('date') ?? '');
+  const method = String(data.get('method') ?? '');
+  const kind = String(data.get('kind') ?? '');
+  if (!Number.isFinite(amount) || amount < 0.01 || amount > 999999.99 || !date || !method || !kind) return;
+  const formatted = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+  const dateLabel = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date + 'T00:00:00Z'));
+  const items = job.items.map(item => item.quantity + ' × ' + item.description + (item.size ? ' · ' + item.size : ''));
+  const subject = 'PrintFlow Studio payment receipt · ' + job.reference;
+  const body = [
+   'Payment receipt',
+   'Order ' + job.reference,
+   '',
+   'Received from ' + customer.name,
+   'Payment date ' + dateLabel,
+   'Payment method ' + method,
+   'Payment type ' + kind,
+   'Amount received ' + formatted,
+   '',
+   ...items,
+   '',
+   'Thank you for choosing PrintFlow Studio.',
+   'printflowstudio.com',
+  ].join('\n');
+  setStatus('');
+  setReceipt({ subject, body });
+ }
+
+ async function copyReceipt() {
+  if (!receipt) return;
+  try {
+   await navigator.clipboard.writeText('PrintFlow Studio\n\n' + receipt.body);
+   setStatus('Receipt copied. Paste it into your conversation with the customer.');
+  } catch {
+   setStatus('Select the receipt text above to copy it manually.');
+  }
+ }
+
+ function printReceipt() {
+  if (!receipt) return;
+  const preview = window.open('', '_blank');
+  if (!preview) {
+   setStatus('Allow pop-ups for this site to print the receipt.');
+   return;
+  }
+  preview.opener = null;
+  const doc = preview.document;
+  doc.title = receipt.subject;
+  const sheet = doc.createElement('main');
+  sheet.style.cssText = 'margin:40px auto;max-width:620px;padding:20px;color:#161616;font:16px/1.55 system-ui,sans-serif';
+  const heading = doc.createElement('h1');
+  heading.textContent = 'PrintFlow Studio';
+  const body = doc.createElement('div');
+  body.style.whiteSpace = 'pre-wrap';
+  body.style.overflowWrap = 'anywhere';
+  body.textContent = receipt.body;
+  sheet.append(heading, body);
+  doc.body.replaceChildren(sheet);
+  preview.focus();
+  preview.print();
+ }
+
+ return <details className="pf-tracker-card" onToggle={event => {
+  if (!event.currentTarget.open) { setReceipt(null); setStatus(''); }
+ }}>
+  <summary>Create receipt</summary>
+  <form onSubmit={prepare} onChange={() => { setReceipt(null); setStatus(''); }}>
+   <p>Receipt for {customer.name} · Order {job.reference}</p>
+   <label>Amount received (USD)<input name="amount" type="number" min="0.01" max="999999.99" step="0.01" required /></label>
+   <label>Payment date<input name="date" type="date" defaultValue={today} max={today} required /></label>
+   <label>Payment method<select name="method" defaultValue="" required>
+    <option value="">Choose a method</option>
+    {['Zelle', 'Cash', 'Card', 'Cash App', 'Venmo', 'Check', 'Other'].map(method => <option key={method}>{method}</option>)}
+   </select></label>
+   <label>Payment type<select name="kind" defaultValue="" required>
+    <option value="">Choose a payment type</option>
+    <option>Paid in full</option>
+    <option>Deposit</option>
+    <option>Partial payment</option>
+   </select></label>
+   <button type="submit">Preview receipt</button>
+  </form>
+  {receipt && <section aria-label="Payment receipt preview">
+   <h3>PrintFlow Studio</h3>
+   <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{receipt.body}</p>
+   <div className="pf-tracker-actions">
+    <button type="button" onClick={printReceipt}>Print / Save PDF</button>
+    <button type="button" onClick={() => void copyReceipt()}>Copy receipt</button>
+    {customer.email && <a className="pf-tracker-link" href={'mailto:' + encodeURIComponent(customer.email) + '?subject=' + encodeURIComponent(receipt.subject) + '&body=' + encodeURIComponent(receipt.body)}>Open email draft</a>}
+   </div>
+  </section>}
+  <p role="status">{status}</p>
+ </details>;
+}
+
 function OrderRow({ job, customer, reportOrder }: { job: Job; customer?: Customer; reportOrder: (message: string) => void }) {
  const hasContact = Boolean(customer?.email || customer?.phone);
  const [pickupOpen, setPickupOpen] = useState(false);
@@ -182,6 +286,7 @@ function OrderRow({ job, customer, reportOrder }: { job: Job; customer?: Custome
    <ul>{job.items.map((item,i)=><li key={i}>{item.quantity} × {item.description}{item.size?` · ${item.size}`:''}</li>)}</ul>
    {job.artwork&&<p>Artwork: {job.artwork}</p>}{job.notes&&<p>Internal notes: {job.notes}</p>}
    {(import.meta.env.VITE_ORDER_TEXT_CONSENT_PREVIEW === 'true'||import.meta.env.VITE_TRACKER_ORDER_UPDATES === 'true') && customer?.phone && <OrderTextConsentControls jobId={job.id} phone={customer.phone}/>} 
+   {customer && <PaymentReceipt job={job} customer={customer} />}
    <p>Last updated: {job.updatedAt?.toDate().toLocaleString()||'Saving…'}</p>
    {hasContact && job.delivery === 'pickup' && job.stage === STAGES.length - 1 &&
     <button disabled={busy} onClick={() => void checkPickup(job)}>Check payment &amp; email status</button>}
