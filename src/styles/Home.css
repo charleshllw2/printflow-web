@@ -710,3 +710,27 @@
 .pf-seasonal-transfer:hover span {
   text-decoration: underline;
 }
+
+/* Homepage project feature and Google review link. */
+.pf-hero--featured {
+  background: radial-gradient(ellipse at 83% 41%, #261c35, #111015 64%, #080808);
+  min-height: clamp(560px, 72vh, 760px);
+}
+.pf-hero--featured .pf-hero__container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(22px, 4vw, 64px);
+}
+.pf-hero--featured .pf-hero__content { max-width: none; }
+.pf-hero--featured .pf-hero__title { font-size: clamp(2rem, 4.3vw, 4.3rem); }
+.pf-hero__feature { min-width: 0; margin: 0; border: 1px solid #4b3f56; border-radius: 16px; overflow: hidden; background: #19151f; }
+.pf-hero__feature img { display: block; width: 100%; height: auto; }
+.pf-hero__feature figcaption { padding: 14px 18px; color: #fff; font-weight: 700; }
+.pf-hero__feature figcaption span { display: block; color: #d6c9df; font-size: .85rem; font-weight: 400; margin-top: 4px; }
+.pf-google-reviews .pf-copy { margin-bottom: 12px; }
+@media (max-width: 767px) {
+  .pf-hero--featured { min-height: auto; }
+  .pf-hero--featured .pf-hero__container { grid-template-columns: minmax(0, 1fr); padding-block: 38px; }
+  .pf-hero--featured .pf-hero__title { font-size: clamp(2rem, 7vw, 3.1rem); }
+}
