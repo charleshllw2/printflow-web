@@ -79,6 +79,14 @@ export default function Home() {
                         <Link className="pf-text-link" to="/blog/how-custom-shirt-orders-work">See how custom orders work →</Link>
                     </div>
                 </section>
+                <section className="pf-section pf-section--alt pf-section--bordered" aria-labelledby="home-reviews-heading">
+                    <div className="pf-container pf-google-reviews">
+                        <p className="pf-eyebrow">FROM OUR CUSTOMERS</p>
+                        <h2 className="pf-section-title" id="home-reviews-heading">PrintFlow Studio reviews</h2>
+                        <p className="pf-copy">See what customers have shared about working with us in their five-star Google reviews.</p>
+                        <a className="pf-text-link" href="https://www.google.com/maps/search/?api=1&amp;query=PrintFlow%20Studio%20Chattanooga%20TN" target="_blank" rel="noopener noreferrer">Read our Google reviews →</a>
+                    </div>
+                </section>
                 <section className="pf-section" aria-labelledby="home-faq-heading">
                     <div className="pf-container">
                         <h2 className="pf-section-title" id="home-faq-heading">Frequently Asked Questions</h2>
