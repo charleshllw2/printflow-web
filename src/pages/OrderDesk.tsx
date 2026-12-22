@@ -254,9 +254,9 @@ function OrderRow({ job, customer, reportOrder }: { job: Job; customer?: Custome
   setBusy(true);
   report('');
   try {
-   if (job.stage !== STAGES.length - 1) await changeJob(job, STAGES.length - 1);
+   if (job.stage !== STAGES.length - 1) throw new Error('Save the order as Ready for pickup before notifying the customer.');
    if(import.meta.env.VITE_TRACKER_ORDER_UPDATES === 'true'){
-    const result=await orderUpdate(job,'pickup',job.version+(job.stage===STAGES.length-1?0:1),{paid:payment==='yes',amountCents:Math.round(Number(total)*100),invoiceId:payment==='no'?String(data.get('stripeInvoiceId')??'').trim():undefined});
+    const result=await orderUpdate(job,'pickup',job.version,{paid:payment==='yes',amountCents:Math.round(Number(total)*100),invoiceId:payment==='no'?String(data.get('stripeInvoiceId')??'').trim():undefined});
     if(!result.legacy){report(updateStatus(result));setPickupOpen(false);return;}
     if(!customer?.email){report('Order saved. Add an email to send the existing pickup notice.');return;}
    }
@@ -296,13 +296,22 @@ function OrderRow({ job, customer, reportOrder }: { job: Job; customer?: Custome
  }
  async function copy(job: Job) {const url=`${window.location.origin}/track/${job.token}`;try{await navigator.clipboard.writeText(url);report('Tracking link copied. Paste it into your conversation with the customer.');}catch{report('Copy was unavailable. Select and copy the tracking link shown below.');}}
 
- function selectStage(stage: number) {
+ async function selectStage(stage: number) {
   report('');
+  setPickupOpen(false);
   if (hasContact && job.delivery === 'pickup' && stage === STAGES.length - 1) {
-   setPickupOpen(true);
+   setBusy(true);
+   try {
+    await changeJob(job, stage);
+    report(job.trackingEnabled
+     ? 'Ready for pickup saved. The customer’s tracking page is updated. Sending a notification is optional.'
+     : 'Ready for pickup saved. The customer’s tracking link is disabled.');
+    setPickupOpen(true);
+   } catch (error) {
+    report(error instanceof Error ? error.message : 'Pickup status could not be saved. Please try again.');
+   } finally { setBusy(false); }
   } else {
-   setPickupOpen(false);
-   void update(job, stage);
+   await update(job, stage);
   }
  }
  return <>
@@ -312,7 +321,7 @@ function OrderRow({ job, customer, reportOrder }: { job: Job; customer?: Custome
    <td>{job.delivery === 'pickup' ? 'Pickup' : 'Delivery'}</td>
    <td>{requestedTime(job.requestedAt)}</td>
    <td>
-    <select aria-label={`Status for ${job.reference}`} disabled={busy || !customer} value={pickupOpen ? STAGES.length - 1 : job.stage} onChange={event => selectStage(Number(event.target.value))}>
+    <select aria-label={`Status for ${job.reference}`} disabled={busy || !customer} value={job.stage} onChange={event => void selectStage(Number(event.target.value))}>
      {STAGES.map((stage, index) => <option key={stage} value={index}>{job.delivery === 'pickup' && index === STAGES.length - 1 ? 'Ready for pickup' : stage}</option>)}
     </select>
    </td>
@@ -328,18 +337,19 @@ function OrderRow({ job, customer, reportOrder }: { job: Job; customer?: Custome
    {hasContact && job.delivery === 'pickup' && job.stage === STAGES.length - 1 &&
     <button disabled={busy} onClick={() => void checkPickup(job)}>Check payment &amp; email status</button>}
 
-   {customer && job.delivery === 'pickup' && job.stage === STAGES.length - 1 && <button disabled={busy} onClick={() => setPickupOpen(true)}>Notify customer</button>}
+   {hasContact && job.delivery === 'pickup' && job.stage === STAGES.length - 1 && <button disabled={busy} onClick={() => setPickupOpen(true)}>Notify customer</button>}
    {job.trackingEnabled?<><button disabled={busy} onClick={()=>copy(job)}>Copy tracking link</button><a className="pf-tracker-link" href={`/track/${job.token}`} target="_blank" rel="noreferrer">{window.location.origin}/track/{job.token}</a><button disabled={busy} onClick={()=>update(job,job.stage,false)}>Disable tracking link</button></>:<><p>Customer tracking is disabled.</p><button disabled={busy} onClick={()=>update(job,job.stage,true)}>Enable tracking link</button></>}
 
    </>}
-   {pickupOpen && hasContact && <form onSubmit={event => void sendPickup(event, job)}>
+   {pickupOpen && hasContact && job.stage === STAGES.length - 1 && <form onSubmit={event => void sendPickup(event, job)}>
+    <p>Ready for pickup is saved. Complete this form only if you want to notify the customer.</p>
     <label>Has the customer paid?<select name="paid" required defaultValue="">
      <option value="" disabled>Select payment status</option><option value="yes">Yes, send receipt</option><option value="no">No, send payment request</option>
     </select></label>
     <label>{import.meta.env.VITE_TRACKER_ORDER_UPDATES === 'true'?'Amount paid or balance due (USD)':'Order total (USD)'}<input name="total" type="number" min="0" max="999999.99" step="0.01" required/></label>
     {import.meta.env.VITE_TRACKER_ORDER_UPDATES === 'true' && <label>Existing Stripe invoice ID (optional, unpaid only)<input name="stripeInvoiceId" maxLength={93} placeholder="in_…"/><small>Use an open invoice for this order and customer, with the matching balance and printflowOrderRef in Stripe. Leave blank to skip card payment.</small></label>}
-    <button disabled={busy}>{import.meta.env.VITE_TRACKER_ORDER_UPDATES === 'true'?'Save and notify customer':'Save and send pickup email'}</button>
-    <button type="button" disabled={busy} onClick={() => setPickupOpen(false)}>Cancel</button>
+    <button disabled={busy}>{import.meta.env.VITE_TRACKER_ORDER_UPDATES === 'true'?'Notify customer':'Send pickup email'}</button>
+    <button type="button" disabled={busy} onClick={() => setPickupOpen(false)}>Skip notification</button>
    </form>}
 
   </td></tr>}
