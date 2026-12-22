@@ -6,11 +6,8 @@ import FeaturedProducts from '../components/storefront/FeaturedProducts';
 import CategoryGrid from '../components/storefront/CategoryGrid';
 import CustomOrderSection from '../components/storefront/CustomOrderSection';
 import StatementCTA from '../components/storefront/StatementCTA';
-import { PORTFOLIO_ITEMS } from '../data/portfolioItems';
 import '../styles/Home.css';
 import { useBlackFridayOffer } from '../lib/blackFriday';
-
-const portfolio = PORTFOLIO_ITEMS.filter(item => item.featuredOnHome).slice(0, 3);
 
 const questions = [
     ['Can I order just one shirt?', 'Yes. PrintFlow Studio takes single-shirt orders and larger orders for businesses, churches, teams, and events.'],
@@ -57,14 +54,10 @@ export default function Home() {
                 <section className="pf-section" aria-labelledby="home-work-heading">
                     <div className="pf-container">
                         <h2 className="pf-section-title" id="home-work-heading">Print Portfolio</h2>
-                        <div className="pf-home-work">
-                            {portfolio.map(item => (
-                                <figure key={item.id}>
-                                    <img src={item.image} alt={item.alt} width="640" height="480" loading="lazy" />
-                                    <figcaption>{item.title}</figcaption>
-                                </figure>
-                            ))}
-                        </div>
+                        <figure style={{ maxWidth: 'min(100%, 34rem)', margin: '0 0 1.25rem', overflow: 'hidden', borderRadius: '16px' }}>
+                            <img src="/portfolio/small-town-pink-bow.svg" alt="Digital model mockup of a pink crewneck with a pink and silver bow graphic" width="780" height="780" loading="lazy" style={{ display: 'block', width: '100%', height: 'auto' }} />
+                            <figcaption style={{ padding: '0.7rem 0' }}>Pink Bow Crewneck · Digital mockup</figcaption>
+                        </figure>
                         <Link className="pf-text-link" to="/our-work">View the portfolio →</Link>
                     </div>
                 </section>
