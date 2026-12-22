@@ -83,8 +83,8 @@ export default function Home() {
                     <div className="pf-container pf-google-reviews">
                         <p className="pf-eyebrow">FROM OUR CUSTOMERS</p>
                         <h2 className="pf-section-title" id="home-reviews-heading">PrintFlow Studio reviews</h2>
-                        <p className="pf-copy">See what customers have shared about working with us in their five-star Google reviews.</p>
-                        <a className="pf-text-link" href="https://www.google.com/maps/search/?api=1&amp;query=PrintFlow%20Studio%20Chattanooga%20TN" target="_blank" rel="noopener noreferrer">Read our Google reviews →</a>
+                        <p className="pf-copy"><strong>5.0 out of 5 on Google</strong> · 8 reviews</p>
+                        <a className="pf-text-link" href="https://www.google.com/maps?cid=7199936108974816264" target="_blank" rel="noopener noreferrer">Read our Google reviews →</a>
                     </div>
                 </section>
                 <section className="pf-section" aria-labelledby="home-faq-heading">
