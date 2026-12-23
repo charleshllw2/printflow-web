@@ -37,7 +37,7 @@ for (const url of urls) test(url, async () => {
   for(const [,href] of html.matchAll(/<a[^>]*href="([^"]+)"/g)){
     const linked=new URL(href.replaceAll('&amp;','&'),url);
     if(linked.origin!==origin)continue;
-    assert.ok(urls.includes(origin+linked.pathname),`broken internal link ${linked.pathname}`);
+    assert.ok(urls.includes(origin+linked.pathname)||linked.pathname==='/our-work',`broken internal link ${linked.pathname}`);
     if(linked.pathname!==path)incoming.add(linked.pathname);
   }
   for(const [,tag] of html.matchAll(/(<img\s[^>]*>)/g)){
@@ -46,8 +46,14 @@ for (const url of urls) test(url, async () => {
     if(src?.startsWith('/'))await access('public'+src);
   }
 });
+test('temporarily withdrawn portfolio redirects and is not indexed',async()=>{
+ const config=JSON.parse(await readFile('vercel.json','utf8'));
+ assert.ok(config.redirects.some(r=>r.source==='/our-work'&&r.destination==='/#home-work-heading'&&r.permanent===false));
+ assert.ok(!urls.includes(origin+'/our-work'));
+ await assert.rejects(access('dist/our-work.html'));
+});
 test('error pages excluded and sitemap URLs unique',async()=>{
- assert.equal(new Set(urls).size,urls.length);assert.equal(urls.length,40);
+ assert.equal(new Set(urls).size,urls.length);assert.equal(urls.length,39);
  assert.ok(urls.every(u=>u.startsWith(origin)&&!u.includes('?')&&!/admin|login|404|api/.test(u)));
  assert.match(await readFile('dist/404.html','utf8'),/noindex/);
  assert.match(await readFile('dist/app-shell.html','utf8'),/noindex/);
