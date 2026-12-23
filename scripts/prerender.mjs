@@ -13,7 +13,7 @@ const analytics = ga ? `<script async src="https://www.googletagmanager.com/gtag
 // Fail if a new static public route has not been considered for the sitemap.
 const app = await readFile('src/App.tsx', 'utf8');
 for (const [, route] of app.matchAll(/<Route path="([^"]+)"/g)) {
-  if (!route.includes(':') && route !== '*' && !['/admin','/login','/orders','/business-apparel-chattanooga','/custom-tshirts-chattanooga'].includes(route) && !publicPaths.includes(route)) throw new Error(`Add public route to SEO registry: ${route}`);
+  if (!route.includes(':') && route !== '*' && !['/admin','/login','/orders','/business-apparel-chattanooga','/custom-tshirts-chattanooga','/our-work'].includes(route) && !publicPaths.includes(route)) throw new Error(`Add public route to SEO registry: ${route}`);
 }
 await writeFile('dist/app-shell.html', template.replace('</head>', '<meta data-prerender="true" name="robots" content="noindex,follow"></head>'));
 // Tracking pages never load advertising or analytics, and never send their bearer link in referrers.

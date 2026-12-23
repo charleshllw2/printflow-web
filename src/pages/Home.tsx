@@ -58,7 +58,6 @@ export default function Home() {
                             <img src="/portfolio/small-town-pink-bow.svg" alt="Digital model mockup of a pink crewneck with a pink and silver bow graphic" width="780" height="780" loading="lazy" style={{ display: 'block', width: '100%', height: 'auto' }} />
                             <figcaption style={{ padding: '0.7rem 0' }}>Pink Bow Crewneck · Digital mockup</figcaption>
                         </figure>
-                        <Link className="pf-text-link" to="/our-work">View the portfolio →</Link>
                     </div>
                 </section>
                 <section className="pf-section pf-section--alt pf-section--bordered" aria-labelledby="home-benefits-heading">

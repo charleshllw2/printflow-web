@@ -71,7 +71,6 @@ export default function Footer() {
                             <li><Link to="/shop">Shop Graphic Apparel</Link></li>
                             <li><Link to="/dtf-transfers">Ready-to-Press DTF Transfers</Link></li>
                             <li><Link to="/dtf-transfers-chattanooga">Custom DTF Transfers</Link></li>
-                            <li><Link to="/our-work">Portfolio &amp; Recent Prints</Link></li>
                             <li><Link to="/request-quote">Start a Custom Order</Link></li>
                         </ul>
                     </div>

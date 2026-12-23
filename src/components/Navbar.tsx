@@ -15,7 +15,6 @@ const PRIMARY_NAV_ITEMS = [
 ] as const;
 
 const MOBILE_SECONDARY_ITEMS = [
-    { label: 'Our Work', to: '/our-work' },
     { label: 'Printing Guides', to: '/blog' },
     { label: 'Artwork Guidelines', to: '/file-guidelines' },
     { label: 'FAQ', to: '/faq' },

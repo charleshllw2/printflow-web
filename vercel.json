@@ -1,8 +1,21 @@
 {
-  "functions": { "api/tracker-pickup.js": { "includeFiles": "public/pickup-ready-purple.jpg" }, "api/tracker-order-update.js": { "includeFiles": "server/order-art/*.jpg", "maxDuration": 50 } },
+  "functions": {
+    "api/tracker-pickup.js": {
+      "includeFiles": "public/pickup-ready-purple.jpg"
+    },
+    "api/tracker-order-update.js": {
+      "includeFiles": "server/order-art/*.jpg",
+      "maxDuration": 50
+    }
+  },
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
+    {
+      "source": "/our-work",
+      "destination": "/#home-work-heading",
+      "permanent": false
+    },
     {
       "source": "/business-apparel-chattanooga",
       "destination": "/business-shirts-chattanooga",

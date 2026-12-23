@@ -26,7 +26,6 @@ import ShopCatalog from "./pages/ShopPage";
 import ShopProductPage from "./pages/ShopProductPage";
 import Quote from "./pages/Quote";
 import FAQ from "./pages/FAQ";
-import OurWork from "./pages/OurWork";
 import About from "./pages/About";
 
 // Policies
@@ -140,7 +139,7 @@ export function AppRoutes() {
           <Route path="/custom-apparel-chattanooga" element={<CustomApparel />} />
 
           {/* Core Pages */}
-          <Route path="/our-work" element={<OurWork />} />
+          <Route path="/our-work" element={<Navigate to="/#home-work-heading" replace />} />
           <Route path="/faq" element={<FAQ />} />
           <Route path="/request-quote" element={<Quote />} />
 
