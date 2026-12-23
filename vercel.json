@@ -13,7 +13,7 @@
   "redirects": [
     {
       "source": "/our-work",
-      "destination": "/#home-work-heading",
+      "destination": "/",
       "permanent": false
     },
     {

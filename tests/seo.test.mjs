@@ -48,9 +48,10 @@ for (const url of urls) test(url, async () => {
 });
 test('temporarily withdrawn portfolio redirects and is not indexed',async()=>{
  const config=JSON.parse(await readFile('vercel.json','utf8'));
- assert.ok(config.redirects.some(r=>r.source==='/our-work'&&r.destination==='/#home-work-heading'&&r.permanent===false));
+ assert.ok(config.redirects.some(r=>r.source==='/our-work'&&r.destination==='/'&&r.permanent===false));
  assert.ok(!urls.includes(origin+'/our-work'));
  await assert.rejects(access('dist/our-work.html'));
+ assert.doesNotMatch(await readFile('dist/index.html','utf8'), /home-work-heading|small-town-pink-bow\.svg/);
 });
 test('error pages excluded and sitemap URLs unique',async()=>{
  assert.equal(new Set(urls).size,urls.length);assert.equal(urls.length,39);

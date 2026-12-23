@@ -139,7 +139,7 @@ export function AppRoutes() {
           <Route path="/custom-apparel-chattanooga" element={<CustomApparel />} />
 
           {/* Core Pages */}
-          <Route path="/our-work" element={<Navigate to="/#home-work-heading" replace />} />
+          <Route path="/our-work" element={<Navigate to="/" replace />} />
           <Route path="/faq" element={<FAQ />} />
           <Route path="/request-quote" element={<Quote />} />
 
