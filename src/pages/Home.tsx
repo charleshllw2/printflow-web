@@ -51,15 +51,6 @@ export default function Home() {
                 <CategoryGrid />
                 <FeaturedProducts />
                 <CustomOrderSection />
-                <section className="pf-section" aria-labelledby="home-work-heading">
-                    <div className="pf-container">
-                        <h2 className="pf-section-title" id="home-work-heading">Print Portfolio</h2>
-                        <figure style={{ maxWidth: 'min(100%, 34rem)', margin: '0 0 1.25rem', overflow: 'hidden', borderRadius: '16px' }}>
-                            <img src="/portfolio/small-town-pink-bow.svg" alt="Digital model mockup of a pink crewneck with a pink and silver bow graphic" width="780" height="780" loading="lazy" style={{ display: 'block', width: '100%', height: 'auto' }} />
-                            <figcaption style={{ padding: '0.7rem 0' }}>Pink Bow Crewneck · Digital mockup</figcaption>
-                        </figure>
-                    </div>
-                </section>
                 <section className="pf-section pf-section--alt pf-section--bordered" aria-labelledby="home-benefits-heading">
                     <div className="pf-container">
                         <h2 className="pf-section-title" id="home-benefits-heading">Why Choose PrintFlow Studio?</h2>
