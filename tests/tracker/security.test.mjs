@@ -57,3 +57,14 @@ test('notification consent and send reservations stay owner-only and immutable a
  await assertFails(updateDoc(doc(owner,'trackerOrderNotifications',docId),{providerId:'retry'}));
  assert.equal(Object.hasOwn((await getDoc(doc(guest,'trackerViews',t))).data(),'phone'),false);
 });
+test('bookkeeping data in private immutable notes is never in public tracking',async()=>{
+ const id='D'.repeat(20),t='f'.repeat(64),notes='Private note\n[PRINTFLOW_BOOKKEEPING_V1]'+JSON.stringify({source:'Phone',priceCents:3000,taxMode:'Included',taxRateBps:925,taxCents:null});
+ await assertSucceeds(addJob(id,t,{notes}));
+ assert.equal((await getDoc(doc(owner,'trackerJobs',id))).data().notes,notes);
+ await assertFails(getDoc(doc(guest,'trackerJobs',id)));
+ await assertFails(getDoc(doc(stranger,'trackerJobs',id)));
+ await assertFails(updateDoc(doc(owner,'trackerJobs',id),{notes:'new notes',version:2,updatedAt:serverTimestamp()}));
+ const publicView=(await getDoc(doc(guest,'trackerViews',t))).data();
+ assert.ok(!JSON.stringify(publicView).includes('priceCents'));
+ assert.ok(!Object.hasOwn(publicView,'notes'));
+});

@@ -1,0 +1,30 @@
+name: Order Desk accounting review
+on:
+  push:
+    branches: ['review/order-desk-accounting-2027']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install exact project dependencies
+        run: npm ci
+      - name: Build and verify existing application
+        run: npm run build && npm test && node --test tests/seo.test.mjs
+      - name: Set up Java 25 for Firestore emulator
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Verify private tracker rules against emulator
+        env:
+          CI: 'true'
+        run: |
+          npx --yes firebase-tools@latest emulators:exec --only firestore --project demo-printflow-tracker "node --test tests/tracker/*.test.mjs"

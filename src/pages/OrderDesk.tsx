@@ -7,14 +7,21 @@ import { OWNER_UID, STAGES, requestedTime, type Customer, type Item, type Job } 
 import { changeJob, createJob, saveCustomer, updateCustomerContact, watchCustomers, watchJobs } from '../tracker/store';
 import '../styles/OrderTracker.css';
 import OrderTextConsentControls from '../tracker/OrderTextConsentControls';
+import {sendToBookkeeping, bookkeepingDetails, bookkeepingEnabled, canSyncBookkeeping, privateNotesWithBookkeeping, humanOrderNotes} from '../tracker/bookkeeping';
 function CustomerJobs({ customer, report }: { customer: Customer; report: (s: string) => void }) {
  const [busy, setBusy] = useState(false);
  const [items, setItems] = useState<Item[]>([{description:'',size:'',quantity:1}]);
  async function submit(event: FormEvent<HTMLFormElement>) {
   event.preventDefault();const form=event.currentTarget, data=new FormData(form);setBusy(true);report('');
   try {
-   await createJob({customerId:customer.id,title:String(data.get('title')).trim(),items:items.map(i=>({...i,description:i.description.trim(),size:i.size.trim()})),artwork:String(data.get('artwork')).trim(),notes:String(data.get('notes')).trim(),requestedAt:data.get('requestedAt') ? new Date(String(data.get('requestedAt'))).toISOString() : '',delivery:data.get('delivery') as 'pickup'|'delivery'});
-   form.reset();setItems([{description:'',size:'',quantity:1}]);report('Order saved. Its tracking link is ready to copy in the orders table.');
+   const syncEnabled = bookkeepingEnabled();
+   const book = syncEnabled ? bookkeepingDetails(data) : undefined;
+   const jobId = await createJob({customerId:customer.id,title:String(data.get('title')).trim(),items:items.map(i=>({...i,description:i.description.trim(),size:i.size.trim()})),artwork:String(data.get('artwork')).trim(),notes:privateNotesWithBookkeeping(String(data.get('notes')).trim(),book),requestedAt:data.get('requestedAt') ? new Date(String(data.get('requestedAt'))).toISOString() : '',delivery:data.get('delivery') as 'pickup'|'delivery'});
+   form.reset();setItems([{description:'',size:'',quantity:1}]);
+   if(syncEnabled){
+    try { const ref=await sendToBookkeeping(jobId); report('Order '+ref+' saved. Bookkeeping entry queued. Tracking link is ready.'); }
+    catch { report('Order and private bookkeeping draft saved. Sync not confirmed; retry from order details, not by creating another order.'); }
+   }else report('Order saved. Its tracking link is ready to copy in the orders table.');
   } catch { report('Order was not saved. Check all fields and your connection, then try again.'); } finally {setBusy(false);}
  }
  async function saveContact(event: FormEvent<HTMLFormElement>) {
@@ -49,10 +56,18 @@ function CustomerJobs({ customer, report }: { customer: Customer; report: (s: st
    </div>)}
    {items.length<10&&<button type="button" onClick={()=>setItems([...items,{description:'',size:'',quantity:1}])}>Add item</button>}
    <label>Artwork details or existing file location (private)<textarea name="artwork" maxLength={3000}/></label>
-   <label>Internal notes (private)<textarea name="notes" maxLength={3000}/></label>
+   <label>Internal notes (private)<textarea name="notes" maxLength={bookkeepingEnabled()?2700:3000}/></label>
    <label>Pickup or delivery<select name="delivery"><option value="pickup">Chattanooga pickup</option><option value="delivery">Delivery</option></select></label>
    <label>Requested time (your device’s local time; optional)<input type="datetime-local" name="requestedAt"/></label>
    <small>The requested time and delivery method will appear on the customer’s page. Contact details, job title, items, artwork and internal notes will stay private.</small>
+   {bookkeepingEnabled() && <fieldset className="pf-tracker-card"><legend>Bookkeeping (private)</legend>
+    <p>Leave unknown amounts blank. The accounting sheet will flag missing tax and costs for your review.</p>
+    <label>How did the order arrive?<select name="bookSource"><option>Order Desk</option><option>Phone</option><option>Website</option><option>Social</option><option>Referral</option><option>Other</option></select></label>
+    <label>Quoted total or tax-exclusive price (USD)<input name="bookPrice" type="number" min="0" max="999999.99" step="0.01"/></label>
+    <label>Sales tax<select name="bookTaxMode"><option value="">To confirm</option><option>Included</option><option>Add on</option><option>Exempt verified</option><option>Actual tax</option></select></label>
+    <label>Applicable sales tax rate (%)<input name="bookRate" type="number" min="0" max="100" step="0.01"/></label>
+    <label>Actual tax amount (if known)<input name="bookTaxAmount" type="number" min="0" max="999999.99" step="0.01"/></label>
+   </fieldset>}
    <div className="pf-tracker-actions"><button disabled={busy}>Save order</button></div>
   </form></details>
  </section>;
@@ -205,6 +220,10 @@ function OrderRow({ job, customer, reportOrder }: { job: Job; customer?: Custome
  const [expanded, setExpanded] = useState(false);
  const [busy, setBusy] = useState(false);
  function report(message: string) { reportOrder(message ? `${job.reference} · ${message}` : ''); }
+ async function syncStage() {
+  if(!canSyncBookkeeping(job.createdAt))return;
+  try{await sendToBookkeeping(job.id);}catch{report('Order status saved. Bookkeeping sync needs retry from Details.');}
+ }
  async function orderUpdate(job: Job, stage: 'started'|'pickup', version: number, payment?: {paid:boolean;amountCents:number;invoiceId?:string}) {
   const user=auth.currentUser;
   if (!user) throw Error('Sign in to notify the customer.');
@@ -224,14 +243,14 @@ function OrderRow({ job, customer, reportOrder }: { job: Job; customer?: Custome
   return 'Order saved. '+(result.review?'Check order details before notifying.':labels.join(' · ')+'.');
  }
  async function update(job: Job, stage: number, enabled = job.trackingEnabled) {
-  setBusy(true);report('');try {await changeJob(job,stage,enabled);
+  setBusy(true);report('');let saved=false;try {await changeJob(job,stage,enabled);saved=true;
    if(import.meta.env.VITE_TRACKER_ORDER_UPDATES === 'true' && hasContact && job.stage!==stage && stage===1){
     const result=await orderUpdate(job,'started',job.version+1);
     report(result.legacy?'Order updated.':updateStatus(result));
    }else report(!hasContact && enabled && job.stage !== stage
     ? 'Order updated. Use Details → Copy tracking link to share it in your conversation.'
     : 'Order updated.');
-  }catch(e){report(e instanceof Error?e.message:'Update failed. Please try again.');}finally{setBusy(false);}
+  }catch(e){report(e instanceof Error?e.message:'Update failed. Please try again.');}finally{if(saved&&job.stage!==stage)await syncStage();setBusy(false);}
  }
  async function sendPickup(event: FormEvent<HTMLFormElement>, job: Job) {
   event.preventDefault();
@@ -307,6 +326,7 @@ function OrderRow({ job, customer, reportOrder }: { job: Job; customer?: Custome
      ? 'Ready for pickup saved. The customer’s tracking page is updated. Sending a notification is optional.'
      : 'Ready for pickup saved. The customer’s tracking link is disabled.');
     setPickupOpen(true);
+    await syncStage();
    } catch (error) {
     report(error instanceof Error ? error.message : 'Pickup status could not be saved. Please try again.');
    } finally { setBusy(false); }
@@ -330,9 +350,13 @@ function OrderRow({ job, customer, reportOrder }: { job: Job; customer?: Custome
   {(expanded || pickupOpen) && <tr className="pf-order-details"><td colSpan={6}>
    {expanded && <>
    <ul>{job.items.map((item,i)=><li key={i}>{item.quantity} × {item.description}{item.size?` · ${item.size}`:''}</li>)}</ul>
-   {job.artwork&&<p>Artwork: {job.artwork}</p>}{job.notes&&<p>Internal notes: {job.notes}</p>}
+   {job.artwork&&<p>Artwork: {job.artwork}</p>}{humanOrderNotes(job.notes)&&<p>Internal notes: {humanOrderNotes(job.notes)}</p>}
    {(import.meta.env.VITE_ORDER_TEXT_CONSENT_PREVIEW === 'true'||import.meta.env.VITE_TRACKER_ORDER_UPDATES === 'true') && customer?.phone && <OrderTextConsentControls jobId={job.id} phone={customer.phone}/>} 
    {customer && <PaymentReceipt job={job} customer={customer} />}
+   {canSyncBookkeeping(job.createdAt) && <details className="pf-tracker-card"><summary>Accounting sync</summary>
+    <p>Retry the private accounting entry if needed. Existing workbook figures are never overwritten by a blank retry.</p>
+    <button type="button" disabled={busy} onClick={async()=>{setBusy(true);try{const ref=await sendToBookkeeping(job.id);report('Bookkeeping entry queued for '+ref+'.');}catch(error){report(error instanceof Error?error.message:'Bookkeeping sync could not be confirmed.');}finally{setBusy(false);}}}>Sync order to bookkeeping</button>
+   </details>}
    <p>Last updated: {job.updatedAt?.toDate().toLocaleString()||'Saving…'}</p>
    {hasContact && job.delivery === 'pickup' && job.stage === STAGES.length - 1 &&
     <button disabled={busy} onClick={() => void checkPickup(job)}>Check payment &amp; email status</button>}
