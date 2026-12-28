@@ -8,7 +8,7 @@ import { changeJob, createJob, saveCustomer, updateCustomerContact, watchCustome
 import '../styles/OrderTracker.css';
 import OrderTextConsentControls from '../tracker/OrderTextConsentControls';
 import {sendToBookkeeping, bookkeepingDetails, bookkeepingEnabled, canSyncBookkeeping, privateNotesWithBookkeeping, humanOrderNotes} from '../tracker/bookkeeping';
-function CustomerJobs({ customer, report }: { customer: Customer; report: (s: string) => void }) {
+function CustomerJobs({ customer, report, onSaved }: { customer: Customer; report: (s: string) => void; onSaved: () => void }) {
  const [busy, setBusy] = useState(false);
  const [items, setItems] = useState<Item[]>([{description:'',size:'',quantity:1}]);
  async function submit(event: FormEvent<HTMLFormElement>) {
@@ -22,6 +22,7 @@ function CustomerJobs({ customer, report }: { customer: Customer; report: (s: st
     try { const ref=await sendToBookkeeping(jobId); report('Order '+ref+' saved. Bookkeeping entry queued. Tracking link is ready.'); }
     catch { report('Order and private bookkeeping draft saved. Sync not confirmed; retry from order details, not by creating another order.'); }
    }else report('Order saved. Its tracking link is ready to copy in the orders table.');
+   onSaved();
   } catch { report('Order was not saved. Check all fields and your connection, then try again.'); } finally {setBusy(false);}
  }
  async function saveContact(event: FormEvent<HTMLFormElement>) {
@@ -45,7 +46,7 @@ function CustomerJobs({ customer, report }: { customer: Customer; report: (s: st
     <button disabled={busy}>Save contact details</button>
    </form>
   </details>
-  <details className="pf-tracker-card"><summary>Add order for {customer.name}</summary><form onSubmit={submit}>
+  <details className="pf-tracker-card" open><summary>Add order for {customer.name}</summary><form onSubmit={submit}>
    <label>Job title (private)<input name="title" required maxLength={160}/></label>
    <p>Items, sizes &amp; quantities (private)</p>
    {items.map((item,i)=><div className="pf-tracker-items" key={i}>
@@ -388,6 +389,7 @@ export default function OrderDesk() {
  const [ordersError, setOrdersError] = useState(false);
  const [orderSearch, setOrderSearch] = useState('');
  const [stageFilter, setStageFilter] = useState('');
+ const [view, setView] = useState<'orders'|'new'>('orders');
  useEffect(() => {
   if (user?.uid !== OWNER_UID) return;
   return watchJobs(null, rows => { setOrders(rows); setOrdersError(false); }, () => setOrdersError(true));
@@ -399,14 +401,18 @@ export default function OrderDesk() {
   [job.reference, job.title, customersById.get(job.customerId)?.name].some(value => value?.toLowerCase().includes(query))
  ) ?? [];
  async function login(event?:FormEvent<HTMLFormElement>) {event?.preventDefault();setBusy(true);setMessage('');try{if(event){const d=new FormData(event.currentTarget);await signInWithEmailAndPassword(auth,String(d.get('email')),String(d.get('password')));}else await Promise.race([signInWithPopup(auth,new GoogleAuthProvider()),new Promise((_,reject)=>setTimeout(()=>reject(new Error('popup-timeout')),30000))]);}catch{setMessage('Sign-in did not complete. Allow the Google popup in Chrome or Safari, or use your existing website email and password.');}finally{setBusy(false);}}
- async function addCustomer(event:FormEvent<HTMLFormElement>){event.preventDefault();const form=event.currentTarget,d=new FormData(form);setBusy(true);setMessage('');try{const c=await saveCustomer({name:String(d.get('name')),phone:String(d.get('phone')),email:String(d.get('email'))});setSelected(c);form.reset();setMessage('Customer selected. Edit or add contact information under Customer details.');}catch(e){setMessage(e instanceof Error?e.message:'Customer could not be saved.');}finally{setBusy(false);}}
+ async function addCustomer(event:FormEvent<HTMLFormElement>){event.preventDefault();const form=event.currentTarget,d=new FormData(form);setBusy(true);setMessage('');try{const c=await saveCustomer({name:String(d.get('name')),phone:String(d.get('phone')),email:String(d.get('email'))});setSelected(c);setSearch('');form.reset();form.closest('details')?.removeAttribute('open');setMessage('Customer selected. Fill in the order below.');}catch(e){setMessage(e instanceof Error?e.message:'Customer could not be saved.');}finally{setBusy(false);}}
  const filtered=customers.filter(c=>c.name.toLowerCase().includes(search.toLowerCase())||c.phone.replace(/\D/g,'').includes(search.replace(/\D/g,''))&&/\d/.test(search));
  return <main className="pf-tracker pf-order-desk"><Helmet><title>Private Order Desk | PrintFlow Studio</title><meta name="robots" content="noindex,nofollow,noarchive"/><meta name="referrer" content="no-referrer"/></Helmet>
   <header><Link className="pf-tracker-brand" to="/"><img src="/printflow-logo-transparent.png" alt="PrintFlow Studio"/></Link>{user&&<button onClick={()=>{setSelected(null);setCustomers([]);setLoaded(false);setOrders(null);setOrdersError(false);void signOut(auth);}}>Sign out</button>}</header>
   <p className="pf-eyebrow">OWNER WORKSPACE</p><h1>Orders &amp; customers.</h1>
   {message&&<div role="status" className="pf-tracker-alert">{message}</div>}
   {checking?<p role="status">Checking sign-in…</p>:!user?<section className="pf-tracker-card"><h2>Sign in to your order desk</h2><p>Owner access only. Use charleshllw2@gmail.com.</p><button disabled={busy} onClick={()=>void login()}>Continue with Google</button><details><summary>Use existing website email and password</summary><form onSubmit={login}><label>Email<input name="email" type="email" autoComplete="username" defaultValue="charleshllw2@gmail.com" required/></label><label>Password<input name="password" type="password" autoComplete="current-password" required/></label><button disabled={busy}>Sign in</button></form></details></section>:user.uid!==OWNER_UID?<section className="pf-tracker-card"><h2>Owner account required</h2><p>This account cannot access customers or orders. Sign out and use the owner account.</p></section>:<>
-   <section aria-labelledby="all-orders-heading">
+   <nav className="pf-tracker-actions" aria-label="Order Desk views">
+    <button type="button" aria-pressed={view==='new'} className="stage-button" onClick={()=>setView('new')}>+ New Order</button>
+    <button type="button" aria-pressed={view==='orders'} className="stage-button" onClick={()=>setView('orders')}>All Orders</button>
+   </nav>
+   <section aria-labelledby="all-orders-heading" hidden={view!=='orders'}>
     <h2 id="all-orders-heading">All orders</h2>
     <div className="pf-order-filters">
      <label>Search orders<input type="search" value={orderSearch} onChange={event => setOrderSearch(event.target.value)} placeholder="Customer, job title, or order number"/></label>
@@ -417,7 +423,7 @@ export default function OrderDesk() {
     </div>
     {ordersError ? <p role="alert">Orders could not load. Refresh the page and check your connection.</p>
      : !orders || !loaded ? <p role="status">Loading orders…</p>
-     : !visibleOrders.length ? <p>{orders.length ? 'No orders match these filters.' : 'No orders yet. Add a customer and create an order below.'}</p>
+     : !visibleOrders.length ? <p>{orders.length ? 'No orders match these filters.' : 'No orders yet. Choose New Order to add your first job.'}</p>
      : <div className="pf-order-table" tabIndex={0} role="region" aria-label="Orders table">
       <table aria-label="All orders">
        <thead><tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Fulfillment</th><th scope="col">Requested</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
@@ -425,11 +431,13 @@ export default function OrderDesk() {
       </table>
      </div>}
    </section>
-   <h2>Customers &amp; new orders</h2>
+   <section aria-labelledby="new-order-heading" hidden={view!=='new'}>
+   <h2 id="new-order-heading">Create a new order</h2><p>1. Choose a returning customer or add a new one. 2. Fill in the order and save.</p>
    <div className="pf-tracker-grid"><aside><label>Find customer by name or phone<input type="search" value={search} onChange={e=>setSearch(e.target.value)}/></label>
-    {!loaded?<p role="status">Loading directory…</p>:<div className="pf-tracker-customers">{filtered.map(c=><button key={c.id} aria-pressed={selected?.id===c.id} onClick={()=>{setSelected(c);setMessage('');}}>{c.name}<br/><small>{c.phone}</small></button>)}{!filtered.length&&<p>No matching customers.</p>}</div>}
-    <details className="pf-tracker-card"><summary>Add customer</summary><form onSubmit={addCustomer}><p>Only a name is required. For Facebook or Instagram orders, leave both contact fields blank and share the tracking link in your conversation.</p><label>First and last name<input name="name" required maxLength={120}/></label><label>Phone (optional)<input name="phone" type="tel" maxLength={32}/></label><label>Email (optional)<input name="email" type="email" maxLength={254}/></label><button disabled={busy}>Save customer</button></form></details>
-   </aside>{selected?<CustomerJobs key={selected.id} customer={customers.find(customer => customer.id === selected.id) ?? selected} report={setMessage}/>:<section className="pf-tracker-card"><h2>Select a customer</h2><p>Find a returning customer or add someone new to edit contact details and create an order.</p></section>}</div>
+    {!loaded?<p role="status">Loading directory…</p>:<label>Choose customer<select value={selected?.id??''} onChange={e=>{setSelected(customers.find(c=>c.id===e.target.value)??null);setMessage('');}}><option value="">Select a customer</option>{selected&&!filtered.some(c=>c.id===selected.id)&&<option value={selected.id}>{selected.name}</option>}{filtered.map(c=><option key={c.id} value={c.id}>{c.name}{c.phone?` · ${c.phone}`:''}</option>)}</select>{!filtered.length&&<small>No matching customers. Add a new customer below.</small>}</label>}
+    <details className="pf-tracker-card"><summary>+ Add new customer</summary><form onSubmit={addCustomer}><p>Only a name is required. For Facebook or Instagram orders, leave both contact fields blank and share the tracking link in your conversation.</p><label>First and last name<input name="name" required maxLength={120}/></label><label>Phone (optional)<input name="phone" type="tel" maxLength={32}/></label><label>Email (optional)<input name="email" type="email" maxLength={254}/></label><button disabled={busy}>Save customer</button></form></details>
+   </aside>{selected?<CustomerJobs key={selected.id} customer={customers.find(customer => customer.id === selected.id) ?? selected} report={setMessage} onSaved={()=>{setView('orders');setOrderSearch('');setStageFilter('');}}/>:<section className="pf-tracker-card"><h2>Select a customer</h2><p>Choose a returning customer or add someone new. The order form will open automatically.</p></section>}</div>
+   </section>
   </>}
  </main>;
 }
