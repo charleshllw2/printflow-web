@@ -1,0 +1,29 @@
+name: Order Desk accounting review
+on:
+  push:
+    branches: ['review/order-desk-accounting-2027']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install exact project dependencies
+        run: npm ci
+      - name: Build and verify existing application
+        run: npm run build && npm test && node --test tests/seo.test.mjs
+      - name: Verify private tracker rules against emulator
+        env:
+          CI: 'true'
+        run: |
+          if [ -n "${JAVA_HOME_21_X64:-}" ]; then
+            export JAVA_HOME="$JAVA_HOME_21_X64"
+            export PATH="$JAVA_HOME/bin:$PATH"
+          fi
+          npx --yes firebase-tools@latest emulators:exec --only firestore --project demo-printflow-tracker "node --test tests/tracker/*.test.mjs"

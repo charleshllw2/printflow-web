@@ -66,6 +66,27 @@ service cloud.firestore {
         && request.resource.data.version == resource.data.version + 1;
       allow delete: if trackerOwner() && !existsAfter(/databases/$(database)/documents/trackerViews/$(resource.data.token));
     }
+    // Private, immutable intake snapshot. Written atomically with a new job.
+    // The spreadsheet owns later bookkeeping edits; retries use this same snapshot.
+    function bookMoney(x) { return x == null || (x is int && x >= 0 && x <= 99999999); }
+    function bookRate(x) { return x == null || (x is int && x >= 0 && x <= 10000); }
+    function validBookDraft(d) {
+      return d.keys().hasOnly(['source','priceCents','taxMode','taxRateBps','taxCents','createdAt'])
+        && d.keys().hasAll(['source','priceCents','taxMode','taxRateBps','taxCents','createdAt'])
+        && d.source in ['Order Desk','Phone','Website','Social','Referral','Other']
+        && bookMoney(d.priceCents) && bookMoney(d.taxCents) && bookRate(d.taxRateBps)
+        && d.taxMode in ['', 'Included','Add on','Exempt verified','Actual tax']
+        && (d.taxMode != 'Actual tax' || d.taxCents == null || d.priceCents == null || d.taxCents <= d.priceCents)
+        && d.createdAt == request.time;
+    }
+    match /trackerBookkeepingDrafts/{id} {
+      allow get: if trackerOwner();
+      allow list, update, delete: if false;
+      allow create: if trackerOwner() && id.matches('^[A-Za-z0-9]{20}$')
+        && existsAfter(/databases/$(database)/documents/trackerJobs/$(id))
+        && getAfter(/databases/$(database)/documents/trackerJobs/$(id)).data.createdAt == request.time
+        && validBookDraft(request.resource.data);
+    }
     match /trackerOrderTextConsent/{id} {
       allow get: if trackerOwner();
       allow create, update: if trackerOwner()
