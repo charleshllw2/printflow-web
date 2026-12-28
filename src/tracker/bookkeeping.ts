@@ -24,3 +24,23 @@ export function bookkeepingDetails(data:FormData):BookkeepingDetails {
  if(details.taxMode==='Actual tax'&&details.taxCents!=null&&details.priceCents!=null&&details.taxCents>details.priceCents)throw new Error('Tax cannot exceed the quoted price.');
  return details;
 }
+
+const MARKER = '\n[PRINTFLOW_BOOKKEEPING_V1]';
+export function bookkeepingEnabled(){
+ return typeof window !== 'undefined' && ['printflowstudio.com','www.printflowstudio.com'].includes(window.location.hostname);
+}
+export function privateNotesWithBookkeeping(notes:string,book?:BookkeepingDetails){
+ if(!book)return notes;
+ const joined=notes+MARKER+JSON.stringify(book);
+ if(joined.length>3000)throw new Error('Shorten internal notes to make room for private bookkeeping details.');
+ return joined;
+}
+export function humanOrderNotes(notes:string){
+ const index=notes.lastIndexOf(MARKER);
+ if(index<0)return notes;
+ try{
+  const data=JSON.parse(notes.slice(index+MARKER.length));
+  if(data && typeof data==='object' && 'source' in data && 'priceCents' in data && 'taxMode' in data)return notes.slice(0,index);
+ }catch{}
+ return notes;
+}

@@ -57,18 +57,14 @@ test('notification consent and send reservations stay owner-only and immutable a
  await assertFails(updateDoc(doc(owner,'trackerOrderNotifications',docId),{providerId:'retry'}));
  assert.equal(Object.hasOwn((await getDoc(doc(guest,'trackerViews',t))).data(),'phone'),false);
 });
-test('bookkeeping intake snapshot is owner-only, atomic and immutable',async()=>{
- const id='D'.repeat(20),t='f'.repeat(64),j=job(t);
- const good={source:'Phone',priceCents:3000,taxMode:'Included',taxRateBps:925,taxCents:null,createdAt:serverTimestamp()};
- await assertFails(setDoc(doc(guest,'trackerBookkeepingDrafts',id),good));
- await assertFails(setDoc(doc(owner,'trackerBookkeepingDrafts',id),good));
- const b=writeBatch(owner);b.set(doc(owner,'trackerJobs',id),j);b.set(doc(owner,'trackerViews',t),view(id,j));b.set(doc(owner,'trackerBookkeepingDrafts',id),good);
- await assertSucceeds(b.commit());
- await assertSucceeds(getDoc(doc(owner,'trackerBookkeepingDrafts',id)));
- await assertFails(getDoc(doc(guest,'trackerBookkeepingDrafts',id)));
- await assertFails(getDoc(doc(stranger,'trackerBookkeepingDrafts',id)));
- await assertFails(getDocs(collection(owner,'trackerBookkeepingDrafts')));
- await assertFails(updateDoc(doc(owner,'trackerBookkeepingDrafts',id),{priceCents:4500}));
+test('bookkeeping data in private immutable notes is never in public tracking',async()=>{
+ const id='D'.repeat(20),t='f'.repeat(64),notes='Private note\n[PRINTFLOW_BOOKKEEPING_V1]'+JSON.stringify({source:'Phone',priceCents:3000,taxMode:'Included',taxRateBps:925,taxCents:null});
+ await assertSucceeds(addJob(id,t,{notes}));
+ assert.equal((await getDoc(doc(owner,'trackerJobs',id))).data().notes,notes);
+ await assertFails(getDoc(doc(guest,'trackerJobs',id)));
+ await assertFails(getDoc(doc(stranger,'trackerJobs',id)));
+ await assertFails(updateDoc(doc(owner,'trackerJobs',id),{notes:'new notes',version:2,updatedAt:serverTimestamp()}));
  const publicView=(await getDoc(doc(guest,'trackerViews',t))).data();
- assert.equal(Object.hasOwn(publicView,'priceCents'),false);
+ assert.ok(!JSON.stringify(publicView).includes('priceCents'));
+ assert.ok(!Object.hasOwn(publicView,'notes'));
 });

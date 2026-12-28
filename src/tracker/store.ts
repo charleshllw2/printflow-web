@@ -1,7 +1,6 @@
 import { collection, doc, getDocs, onSnapshot, query, where, runTransaction, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { phoneKey, trackingToken, type Customer, type Item, type Job } from './model';
-import type { BookkeepingDetails } from './bookkeeping';
 export function watchCustomers(next: (rows: Customer[]) => void, error: (e: Error) => void) {
  return onSnapshot(collection(db, 'trackerCustomers'), s => next(s.docs.map(d => ({ ...d.data(), id: d.id } as Customer)).sort((a,b) => a.name.localeCompare(b.name))), error);
 }
@@ -57,12 +56,11 @@ export async function updateCustomerContact(customerId: string, input: Pick<Cust
  }
  await updateDoc(doc(db, 'trackerCustomers', customerId), { ...customer, updatedAt: serverTimestamp() });
 }
-export async function createJob(input: { customerId: string; title: string; items: Item[]; artwork: string; notes: string; requestedAt: string; delivery: 'pickup' | 'delivery' }, bookkeeping?: BookkeepingDetails) {
+export async function createJob(input: { customerId: string; title: string; items: Item[]; artwork: string; notes: string; requestedAt: string; delivery: 'pickup' | 'delivery' }) {
  const ref = doc(collection(db, 'trackerJobs')), token = trackingToken(), reference = 'PF-' + ref.id.slice(0,8).toUpperCase();
  const batch = writeBatch(db);
  batch.set(ref, { ...input, token, reference, stage: 0, version: 1, trackingEnabled: true, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
  batch.set(doc(db, 'trackerViews', token), { jobId: ref.id, reference, stage: 0, requestedAt: input.requestedAt, delivery: input.delivery, updatedAt: serverTimestamp() });
- if (bookkeeping) batch.set(doc(db,'trackerBookkeepingDrafts',ref.id), { ...bookkeeping, createdAt: serverTimestamp() });
  await batch.commit(); return ref.id;
 }
 export async function changeJob(job: Job, stage: number, trackingEnabled = job.trackingEnabled) {

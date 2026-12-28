@@ -3,6 +3,7 @@ const DOCUMENTS='https://firestore.googleapis.com/v1/projects/printflow-studio-e
 const JOB=/^[A-Za-z0-9]{20}$/;
 const CUSTOMER=/^(?:[0-9]{10,15}|[A-Za-z0-9]{20})$/;
 const REFERENCE=/^PF-[A-Z0-9]{8}$/;
+const MARKER='\n[PRINTFLOW_BOOKKEEPING_V1]';
 const modes=['Included','Add on','Exempt verified','Actual tax'];
 const sources=['Phone','Website','Social','Referral','Other','Order Desk'];
 function unpack(v) {
@@ -37,7 +38,7 @@ export function createBookkeepingIntakeHandler(env=process.env,fetchImpl=fetch){
  return async (req,res)=>{
   res.setHeader('Cache-Control','no-store');
   if(req.method!=='POST')return res.status(405).json({error:'Method not allowed.'});
-  if(env.VERCEL_ENV!=='production'||env.TRACKER_BOOKKEEPING_ENABLED!=='true'||!env.RESEND_API_KEY)return res.status(503).json({error:'Bookkeeping sync is not enabled. Your order is still saved.'});
+  if(env.VERCEL_ENV!=='production'||!env.RESEND_API_KEY)return res.status(503).json({error:'Bookkeeping sync is not enabled. Your order is still saved.'});
   const auth=req.headers.authorization;
   if(typeof auth!=='string'||!/^Bearer [A-Za-z0-9_.-]{20,4096}$/.test(auth))return res.status(401).json({error:'Sign into the Order Desk.'});
   const {jobId}=req.body??{};
@@ -53,8 +54,12 @@ export function createBookkeepingIntakeHandler(env=process.env,fetchImpl=fetch){
    // Firestore owner-only read controls authorization. No historical bulk backfill.
    if(!CUSTOMER.test(job.customerId??'')||!date(job.createdAt)||dateET(job.createdAt)<'2026-12-28')return res.status(409).json({error:'Only new orders from December 28 onward can be synced.'});
    const customer=await get('trackerCustomers/'+job.customerId);
-   const draft=await get('trackerBookkeepingDrafts/'+jobId,true);
-   const event=buildBookkeepingEvent(job,customer,draft??{});
+   let draft={};
+   if(typeof job.notes==='string'){
+    const index=job.notes.lastIndexOf(MARKER);
+    if(index>=0){draft=JSON.parse(job.notes.slice(index+MARKER.length));}
+   }
+   const event=buildBookkeepingEvent(job,customer,draft);
    const payload=JSON.stringify(event);
    const hash=createHash('sha256').update(payload).digest('hex').slice(0,32);
    const r=await fetchImpl('https://api.resend.com/emails',{

@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import {buildBookkeepingEvent,createBookkeepingIntakeHandler,validateBookkeepingInput} from '../server/bookkeeping-intake.js';
 const job={reference:'PF-AB12CDEF',title:'Six shirts',createdAt:'2027-01-01T05:01:00Z',requestedAt:'',customerId:'A'.repeat(20),items:[{description:'Tees',size:'',quantity:6}],stage:0,version:1,delivery:'pickup',token:'private-token',artwork:'private-file',notes:'private-note'};
 const customer={name:'Sample Customer',phone:'5551112222',email:'nobody@example.invalid'};
-const env={VERCEL_ENV:'production',TRACKER_BOOKKEEPING_ENABLED:'true',RESEND_API_KEY:'test-key'};
+const env={VERCEL_ENV:'production',RESEND_API_KEY:'test-key'};
 function field(v){if(Array.isArray(v))return {arrayValue:{values:v.map(field)}};if(typeof v==='object'&&v)return{mapValue:{fields:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,field(x)]))}};if(typeof v==='number')return{integerValue:String(v)};return{stringValue:v};}
 function data(obj){return {fields:Object.fromEntries(Object.entries(obj).map(([k,v])=>[k,field(v)]))};}
 const json=(d,status=200)=>new Response(JSON.stringify(d),{status});
 async function run({mode=env,deny=false,old=false,details={},method='POST',authorization='Bearer '+'a'.repeat(100)}={}){
  let sends=[];
- const fetcher=async(url,opts)=>{if(url.includes('/trackerJobs/'))return deny?json({},403):json(data(old?{...job,createdAt:'2026-12-01T10:00:00Z'}:job));if(url.includes('/trackerCustomers/'))return json(data(customer));if(url.includes('/trackerBookkeepingDrafts/'))return Object.keys(details).length?json(data(details)):json({},404);if(url.includes('api.resend.com')){sends.push({headers:opts.headers,data:JSON.parse(opts.body)});return json({id:'queued'});}throw Error('unexpected request');};
+ const fetcher=async(url,opts)=>{if(url.includes('/trackerJobs/'))return deny?json({},403):json(data({...job,...(old?{createdAt:'2026-12-01T10:00:00Z'}:{}),notes:job.notes+'\n[PRINTFLOW_BOOKKEEPING_V1]'+JSON.stringify(details)}));if(url.includes('/trackerCustomers/'))return json(data(customer));if(url.includes('api.resend.com')){sends.push({headers:opts.headers,data:JSON.parse(opts.body)});return json({id:'queued'});}throw Error('unexpected request');};
  let result={};
  await createBookkeepingIntakeHandler(mode,fetcher)({method,headers:{authorization},body:{jobId:'B'.repeat(20),details}},{setHeader(){},status(code){result.code=code;return this;},json(data){result.data=data;return this;}});
  return {result,sends};
