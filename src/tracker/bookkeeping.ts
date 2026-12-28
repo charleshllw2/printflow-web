@@ -29,6 +29,11 @@ const MARKER = '\n[PRINTFLOW_BOOKKEEPING_V1]';
 export function bookkeepingEnabled(){
  return typeof window !== 'undefined' && ['printflowstudio.com','www.printflowstudio.com'].includes(window.location.hostname);
 }
+export function canSyncBookkeeping(createdAt?:{toDate():Date}){
+ if(!bookkeepingEnabled()||!createdAt)return false;
+ const date=createdAt.toDate();
+ return Number.isFinite(date.getTime()) && new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(date)>='2026-12-28';
+}
 export function privateNotesWithBookkeeping(notes:string,book?:BookkeepingDetails){
  if(!book)return notes;
  const joined=notes+MARKER+JSON.stringify(book);
