@@ -18,12 +18,13 @@ jobs:
         run: npm ci
       - name: Build and verify existing application
         run: npm run build && npm test && node --test tests/seo.test.mjs
+      - name: Set up Java 25 for Firestore emulator
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: "25"
       - name: Verify private tracker rules against emulator
         env:
           CI: 'true'
         run: |
-          if [ -n "${JAVA_HOME_21_X64:-}" ]; then
-            export JAVA_HOME="$JAVA_HOME_21_X64"
-            export PATH="$JAVA_HOME/bin:$PATH"
-          fi
           npx --yes firebase-tools@latest emulators:exec --only firestore --project demo-printflow-tracker "node --test tests/tracker/*.test.mjs"
