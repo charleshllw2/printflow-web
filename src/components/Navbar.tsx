@@ -20,6 +20,72 @@ const MOBILE_SECONDARY_ITEMS = [
     { label: 'FAQ', to: '/faq' },
 ] as const;
 
+const REVEAL_AT = Date.parse('2027-01-01T00:00:00-05:00');
+
+function StoreAnnouncement() {
+    const [remaining, setRemaining] = useState<number | null>(null);
+    const [paused, setPaused] = useState(false);
+
+    useEffect(() => {
+        const update = () => setRemaining(Math.max(0, REVEAL_AT - Date.now()));
+        update();
+        const interval = window.setInterval(update, 1000);
+        return () => window.clearInterval(interval);
+    }, []);
+
+    // Keep server rendering and first hydration identical; automatically restore
+    // the permanent announcement once the Eastern-time reveal deadline passes.
+    if (remaining === null || remaining === 0) {
+        return (
+            <div className="pf-announcement-bar" role="region" aria-label="Store announcement">
+                <div className="pf-container pf-announcement-bar__inner">
+                    <p className="pf-announcement-bar__text">
+                        CUSTOM APPAREL <span aria-hidden="true">•</span> DTF TRANSFERS{' '}
+                        <span aria-hidden="true">•</span> PRINTFLOW STUDIO
+                    </p>
+                </div>
+            </div>
+        );
+    }
+
+    const seconds = Math.ceil(remaining / 1000);
+    const pad = (value: number) => String(value).padStart(2, '0');
+    const days = Math.floor(seconds / 86400);
+    const hours = Math.floor((seconds % 86400) / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const countdown = `${pad(days)}d ${pad(hours)}h ${pad(minutes)}m ${pad(seconds % 60)}s`;
+
+    return (
+        <div className="pf-announcement-bar pf-reveal-bar" role="region" aria-label="Website reveal countdown">
+            <style>{`
+                .pf-reveal-bar{background:#521a78;color:#fff;border-color:#9342bd}
+                .pf-reveal-bar__inner{display:flex;gap:12px;align-items:center;max-width:1120px;padding-block:5px}
+                .pf-reveal-message{flex:1;min-width:0;overflow:hidden;color:#fff;font-size:12px;font-weight:800;letter-spacing:.075em;text-transform:uppercase;white-space:nowrap}
+                .pf-reveal-track{display:flex;width:max-content;animation:pf-reveal-scroll 12s linear infinite}
+                .pf-reveal-track span{padding-right:32px;display:block}
+                .pf-reveal-track.is-paused{animation-play-state:paused}
+                .pf-reveal-message:hover .pf-reveal-track{animation-play-state:paused}
+                .pf-reveal-count{flex:none;color:#fff;font:800 13px/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+                .pf-reveal-pause{background:transparent;border:1px solid #d7b8ec;border-radius:4px;color:#fff;cursor:pointer;flex:none;font:700 10px/1 system-ui,sans-serif;min-height:28px;padding:5px 8px}
+                .pf-reveal-pause:focus-visible{outline:2px solid white;outline-offset:2px}
+                @keyframes pf-reveal-scroll{to{transform:translateX(-50%)}}
+                @media(max-width:600px){.pf-reveal-bar__inner{column-gap:8px;row-gap:5px;flex-wrap:wrap;justify-content:center}.pf-reveal-message{flex-basis:100%;max-width:100%}.pf-reveal-count{font-size:12px}}
+                @media(prefers-reduced-motion:reduce){.pf-reveal-track{animation:none;width:auto;white-space:normal}.pf-reveal-track span[aria-hidden]{display:none}.pf-reveal-message{text-align:center}.pf-reveal-pause{display:none}}
+            `}</style>
+            <div className="pf-container pf-reveal-bar__inner">
+                <div className="pf-reveal-message">
+                    <div className={`pf-reveal-track${paused ? ' is-paused' : ''}`}>
+                        <span>Something new is coming • January 1, 2027 • PrintFlow Studio</span>
+                        <span aria-hidden="true">Something new is coming • January 1, 2027 • PrintFlow Studio</span>
+                    </div>
+                </div>
+                <span className="pf-reveal-count" role="timer" aria-live="off" aria-label={`${days} days, ${hours} hours, ${minutes} minutes, ${seconds % 60} seconds until reveal`}>{countdown}</span>
+                <button className="pf-reveal-pause" type="button" onClick={() => setPaused(!paused)} aria-pressed={paused} aria-label={paused ? 'Resume scrolling announcement' : 'Pause scrolling announcement'}>{paused ? 'Play' : 'Pause'}</button>
+            </div>
+        </div>
+    );
+}
+
 export default function Navbar() {
     const location = useLocation();
     const navigate = useNavigate();
@@ -153,14 +219,7 @@ export default function Navbar() {
 
     return (
         <>
-            <div className="pf-announcement-bar" role="region" aria-label="Store announcement">
-                <div className="pf-container pf-announcement-bar__inner">
-                    <p className="pf-announcement-bar__text">
-                        CUSTOM APPAREL <span aria-hidden="true">•</span> DTF TRANSFERS{' '}
-                        <span aria-hidden="true">•</span> PRINTFLOW STUDIO
-                    </p>
-                </div>
-            </div>
+            <StoreAnnouncement />
 
             <header className="pf-site-header">
                 <div className="pf-container pf-site-header__inner">
