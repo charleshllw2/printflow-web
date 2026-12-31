@@ -13,7 +13,7 @@ function StageIcon({ index }: { index: number }) {
   <><rect x="5" y="8" width="38" height="33" rx="4"/><path d="M5 17h38M10 13h2M17 13h2M12 23h24v12H12zM19 31q-4-4 0-7M25 31q-4-4 0-7M31 31q-4-4 0-7"/></>,
   <><path d="M7 39h34M10 36h28v-5H10zM11 28h27M13 28V14l15-7 11 5M13 22h25v5H13M27 7V4M37 12l5 2"/></>,
   <><path d="M17 6l-8 4-6 10 9 5 4-5v22h16V20l4 5 9-5-6-10-8-4q-7 8-14 0z"/><path d="M20 19a4 4 0 0 1 8 0c0 4-4 3-4 7M24 31h.01"/></>,
-  <><path d="M17 6l-8 4-6 10 9 5 4-5v22h16V20l4 5 9-5-6-10-8-4q-7 8-14 0z"/><path d="M18 27l5 5 9-11"/><circle cx="39" cy="38" r="7" fill="#171119"/><path d="M35.5 38l2 2 4-4"/></>,
+  <><path d="M17 6l-8 4-6 10 9 5 4-5v22h16V20l4 5 9-5-6-10-8-4q-7 8-14 0z"/><path d="M18 27l5 5 9-11"/><circle cx="39" cy="38" r="7" fill="var(--pf-purple)"/><path d="M35.5 38l2 2 4-4"/></>,
  ];
  return <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{drawings[index]}</svg>;
 }
@@ -55,8 +55,8 @@ export default function OrderTracker() {
   return onSnapshot(doc(db,'trackerViews',token), { includeMetadataChanges: true }, snapshot => { setView(snapshot.exists() ? snapshot.data() as TrackingView : null); setState(snapshot.exists() ? snapshot.metadata.fromCache ? 'cached' : 'connected' : snapshot.metadata.fromCache ? 'loading' : 'missing'); }, () => setState('error'));
  }, [token]);
  const valid = /^[a-f0-9]{64}$/.test(token);
- return <main className="pf-tracker"><Helmet><title>Private Order Tracking | PrintFlow Studio</title><meta name="robots" content="noindex,nofollow,noarchive"/><meta name="referrer" content="no-referrer"/></Helmet>
-  <Link to="/" className="pf-tracker-brand"><img src="/printflow-logo-transparent.png" alt="PrintFlow Studio"/></Link>
+ return <main className="pf-tracker pf-tracker--customer"><Helmet><title>Private Order Tracking | PrintFlow Studio</title><meta name="robots" content="noindex,nofollow,noarchive"/><meta name="referrer" content="no-referrer"/></Helmet>
+  <Link to="/" className="pf-tracker-brand"><img src="/2027/images/d0a0b40c7d97bafc7e80.jpg" alt="PrintFlow Studio"/></Link>
   <p className="pf-eyebrow">YOUR PRINTFLOW ORDER</p><h1>From print to pickup.</h1>
   <p>This private link shows only this job’s production progress. Anyone with the link can view it; share it only with people involved in your order.</p>
   {(!valid || state === 'missing') ? <div role="status" className="pf-tracker-card">This tracking link is unavailable or has been disabled. Contact PrintFlow Studio if you need a new link.</div> : state === 'error' ? <div role="alert">We cannot connect to live tracking. Check your connection and reopen this page. The displayed status may be out of date.</div> : !view ? <p role="status">Connecting to your order…</p> : <>

@@ -147,7 +147,7 @@ export default function Quote() {
         <div className="quote-page quote-success-page">
           <div className="container quote-container">
             <div className="quote-success-content">
-              <h1>THANK YOU — WE&apos;VE GOT YOUR REQUEST.</h1>
+              <h1>Thank you — we&apos;ve got your request.</h1>
               <p>Your project details have been sent to PrintFlow Studio. We will review your garment selections, timeline, and artwork and follow up with clear pricing, recommendations, and next steps before anything goes to print.</p>
               <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap", marginTop: "20px" }}>
                 <Link to="/" className="btn btn-primary">Return to Home</Link>
@@ -165,7 +165,7 @@ export default function Quote() {
       case 1:
         return (
           <div className="quote-step-content animate-fade-in">
-            <h2>WHAT ARE YOU ORDERING?</h2>
+            <h2>What are you ordering?</h2>
             <div className="quote-options-grid">
               {['One shirt / item', '2–9 items', '10–24 items', '25–49 items', '50+ items', 'DTF transfers only', 'Not sure yet'].map(opt => (
                 <button key={opt} type="button" className={`quote-option-btn ${quantity === opt ? 'selected' : ''}`} onClick={() => { setQuantity(opt); handleNext("quantity"); }}>
@@ -178,7 +178,7 @@ export default function Quote() {
       case 2:
         return (
           <div className="quote-step-content animate-fade-in">
-            <h2>WHAT IS IT FOR?</h2>
+            <h2>What is it for?</h2>
             <div className="quote-options-grid">
               {['Personal / Gift', 'Business / Crew', 'Church / Ministry', 'Family Reunion', 'Sports Team', 'Community Event', 'Brand / Merch'].map(opt => (
                 <button key={opt} type="button" className={`quote-option-btn ${purpose === opt ? 'selected' : ''}`} onClick={() => { setPurpose(opt); handleNext("purpose"); }}>
@@ -191,7 +191,7 @@ export default function Quote() {
       case 3:
         return (
           <div className="quote-step-content animate-fade-in">
-            <h2>WHERE DO YOU WANT IT PRINTED?</h2>
+            <h2>Where do you want it printed?</h2>
             <div className="quote-options-grid">
               {['Front', 'Back', 'Front + Back', 'Left Chest + Back', 'Sleeve', 'Transfer Film Only', 'Not sure'].map(opt => (
                 <button key={opt} type="button" className={`quote-option-btn ${locations === opt ? 'selected' : ''}`} onClick={() => { setLocations(opt); handleNext("locations"); }}>
@@ -204,7 +204,7 @@ export default function Quote() {
       case 4:
         return (
           <div className="quote-step-content animate-fade-in">
-            <h2>ARTWORK</h2>
+            <h2>Artwork</h2>
             <div className="quote-options-grid">
               {['I have print-ready artwork', 'I have artwork but need help', 'Using a PrintFlow shop/transfer design', 'I need a design created'].map(opt => (
                 <button key={opt} type="button" className={`quote-option-btn ${artworkStatus === opt ? 'selected' : ''}`} onClick={() => setArtworkStatus(opt)}>
@@ -247,7 +247,7 @@ export default function Quote() {
       case 5:
         return (
           <div className="quote-step-content animate-fade-in">
-            <h2>WHEN DO YOU NEED IT?</h2>
+            <h2>When do you need it?</h2>
             <p className="quote-subtext">Production timing depends on quantity, blank garment availability, and artwork readiness (separate from carrier transit time). Sharing your target date helps us confirm a realistic schedule.</p>
             <input type="date" className="quote-input" value={date} onChange={e => setDate(e.target.value)} aria-label="Target needed-by date" />
             <button type="button" className="btn btn-primary mt-4" onClick={() => handleNext("date")} disabled={!date}>Continue</button>
@@ -256,7 +256,7 @@ export default function Quote() {
       case 6:
         return (
           <div className="quote-step-content animate-fade-in">
-            <h2>HOW WILL YOU RECEIVE IT?</h2>
+            <h2>How will you receive it?</h2>
             <div className="quote-options-grid">
               {['Chattanooga-area pickup (by arrangement)', 'Nationwide shipping', 'Not sure yet'].map(opt => (
                 <button key={opt} type="button" className={`quote-option-btn ${delivery === opt ? 'selected' : ''}`} onClick={() => { setDelivery(opt); handleNext("delivery"); }}>
@@ -269,7 +269,7 @@ export default function Quote() {
       case 7:
         return (
           <div className="quote-step-content animate-fade-in">
-            <h2>ALMOST DONE. WHO ARE WE TALKING TO?</h2>
+            <h2>Almost done. Who are we talking to?</h2>
             <div className="quote-form-grid">
               <input type="text" aria-label="Name" autoComplete="name" maxLength={120} placeholder="Name *" className="quote-input" value={contactName} onChange={e => setContactName(e.target.value)} required />
               <input type="email" aria-label="Email address" autoComplete="email" maxLength={254} placeholder="Email Address *" className="quote-input" value={contactEmail} onChange={e => setContactEmail(e.target.value)} required />
@@ -314,22 +314,12 @@ export default function Quote() {
       <div className="quote-page">
         <div className="container quote-container">
           <header className="quote-header">
-            <h1>LET&apos;S MAKE YOUR SHIRT.</h1>
+            <h1>Let&apos;s make your shirt.</h1>
             <p>Tell us what you&apos;re creating. We review every order and confirm pricing and mockup details before printing.</p>
           </header>
 
           {prefilledNoteParts.length > 0 && (
-            <div
-              style={{
-                marginBottom: "24px",
-                padding: "14px 18px",
-                borderRadius: "12px",
-                background: "rgba(255, 0, 127, 0.08)",
-                border: "1px solid var(--accent-color)",
-                fontSize: "0.92rem",
-                lineHeight: 1.5,
-              }}
-            >
+            <div className="quote-prefilled">
               <strong style={{ color: "var(--text-primary)" }}>Pre-selected item attached to your request:</strong>{" "}
               <span style={{ color: "var(--text-secondary)" }}>{prefilledNoteParts.join(" • ")}</span>
             </div>

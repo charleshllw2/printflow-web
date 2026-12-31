@@ -20,7 +20,7 @@ export default function Footer() {
                         aria-label="PrintFlow Studio home"
                     >
                         <img
-                            src="/printflow-logo-transparent.png"
+                            src="/2027/images/d0a0b40c7d97bafc7e80.jpg"
                             alt="PrintFlow Studio"
                             width={1407}
                             height={1118}

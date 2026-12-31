@@ -795,3 +795,111 @@ p {
 }
 
 .pf-brand-plate__mark { width:100%; height:auto; aspect-ratio:1407 / 1118; object-fit:contain; }
+
+/* 2027 customer storefront — matches the live editorial site.
+   Private owner/admin workspaces keep their existing dark tokens. */
+:root:has(.layout, .pf-tracker--customer) {
+  color-scheme: light;
+  --pf-bg: #fff;
+  --pf-bg-alt: #f7f6f4;
+  --pf-surface: #f4f3f1;
+  --pf-surface-elevated: #fff;
+  --pf-text: #191919;
+  --pf-text-secondary: #484848;
+  --pf-text-muted: #626262;
+  --pf-purple: #7334a5;
+  --pf-purple-hover: #58277e;
+  --pf-violet: #7334a5;
+  --pf-border: #dedbd8;
+  --pf-border-strong: #bcb8b5;
+  --pf-font: Arial, Helvetica, sans-serif;
+  --pf-max-width: 1440px;
+  --pf-gutter: clamp(20px, 5vw, 72px);
+  --accent-glow: #f2eaf7;
+}
+.layout .pf-announcement-bar { background: #7334a5; border: 0; }
+.layout .pf-announcement-bar__text { color: #fff; font-size: .75rem; letter-spacing: .035em; }
+.layout .pf-site-header { background: #fff; backdrop-filter: none; }
+.layout .pf-site-header__inner { min-height: 85px; max-width: none; gap: clamp(12px, 2vw, 28px); }
+.layout .pf-site-header__brand { width: 85px; padding: 0; }
+.layout .pf-site-header__brand img { width: 82px; height: 68px; object-fit: contain; }
+.layout .pf-desktop-nav__list { gap: clamp(13px, 1.7vw, 29px); }
+.layout .pf-desktop-nav__link { font-size: .73rem; letter-spacing: .015em; color: #191919; }
+.layout .pf-desktop-nav__link.is-active { color: var(--pf-purple); }
+.layout :is(.pf-utility-btn, .pf-header-cta) { letter-spacing: .025em; }
+.layout .pf-search-item__thumb { background: var(--pf-surface); }
+.layout :is(.pf-utility-btn, .pf-dialog-close, .pf-search-item, .pf-footer__social-link):hover { border-color: var(--pf-purple); }
+.layout .pf-footer { background: #f7f6f4; }
+.layout .pf-footer__brand { width: 116px; }
+.layout .pf-footer__brand img { max-height: 90px; object-fit: contain; }
+.layout :is(.pf-footer__contact-cta, .pf-footer__list a, .pf-footer__policies a):hover { color: var(--pf-purple); }
+.layout :is(.btn-outline, .btn-secondary, .pf-button--secondary, .pf-button--dark) {
+  background: transparent; border-color: var(--pf-border-strong); color: var(--pf-text);
+}
+.layout :is(.btn-outline, .btn-secondary, .pf-button--secondary, .pf-button--dark):hover:not(:disabled) {
+  background: #f2eaf7; border-color: var(--pf-purple); color: var(--pf-purple);
+}
+.layout .pf-text-link { border-color: var(--pf-border-strong); }
+.layout .pf-legal-body a { color: var(--pf-purple); }
+.layout .blog-card-image img.blog-img--contain, .layout .post-content img.post-hero-img--contain { background: var(--pf-surface); }
+.layout .pf-contact__form [role=alert] { color: #a52a2a; }
+.layout :is(.seo-hero h1, .pf-page-title, .pf-section-title, .section h2) { font-weight: 700; letter-spacing: -.04em; text-transform: none; }
+
+/* Quote wizard and success share the same editorial surface. */
+.layout .quote-page { min-height: 72vh; padding: clamp(40px, 6vw, 82px) 0 clamp(48px, 7vw, 96px); background: #fff; }
+.layout .quote-container { width: 100%; max-width: 920px; padding-inline: clamp(18px, 4vw, 44px); }
+.layout .quote-header { margin: 0 0 46px; text-align: left; }
+.layout .quote-header h1, .layout .quote-success-content h1 { color: #191919; font-size: clamp(2.25rem, 5vw, 3.5rem); line-height: 1.04; letter-spacing: -.045em; font-weight: 700; text-transform: none; }
+.layout .quote-header h1::before, .layout .quote-success-content h1::before { content: ''; display: block; width: 44px; height: 3px; margin-bottom: 19px; background: #7334a5; }
+.layout .quote-header p { max-width: 640px; color: #484848; line-height: 1.55; }
+.layout .quote-progress { background: #e9e6e2; height: 4px; margin: 0 0 28px; border-radius: 0; }
+.layout .quote-progress-bar { background: #7334a5; border-radius: 0; }
+.layout .quote-progress-text { color: #626262; font-weight: 700; }
+.layout .quote-step-content, .layout .quote-success-content { background: #f7f6f4; border: 1px solid #dedbd8; border-radius: 0; padding: clamp(20px, 4vw, 38px); }
+.layout .quote-step-content h2 { text-align: left; font-size: clamp(1.3rem, 3vw, 1.65rem); line-height: 1.25; text-transform: none; letter-spacing: -.025em; font-weight: 700; margin-bottom: 20px; }
+.layout .quote-subtext { text-align: left; color: #484848; }
+.layout .quote-options-grid { gap: 12px; }
+.layout .quote-option-btn { background: #fff; border: 1px solid #d7d3cf; color: #191919; border-radius: 0; min-height: 54px; padding: 14px 16px; font-weight: 600; font-size: 1rem; }
+.layout .quote-option-btn:hover, .layout .quote-option-btn.selected { background: #f2eaf7; border-color: #7334a5; color: #58277e; }
+.layout .quote-input, .layout .quote-file-input { border: 1px solid #bcb8b5; background: #fff; color: #191919; border-radius: 0; min-height: 48px; }
+.layout .quote-input::placeholder { color: #626262; opacity: 1; }
+.layout .quote-input:focus { outline: 2px solid #7334a5; outline-offset: 1px; }
+.layout .quote-file-input { max-width: 100%; overflow: hidden; }
+.layout .quote-file-input::file-selector-button { background: #fff; color: #7334a5; border: 1px solid #7334a5; padding: 9px 12px; margin-right: 8px; font: inherit; font-weight: 700; cursor: pointer; }
+.layout .quote-file-name { color: #58277e; overflow-wrap: anywhere; }
+.layout .quote-page input[type="checkbox"] { accent-color: #7334a5; }
+.layout .quote-error { color: #a52a2a; }
+.layout .quote-back-btn { color: #7334a5; min-height: 44px; margin-top: 14px; }
+.layout .quote-success-content { padding: clamp(28px, 6vw, 52px); text-align: left; }
+.layout .quote-success-content p { margin: 0 0 26px; max-width: 100%; }
+.layout .quote-success-content > div { justify-content: flex-start !important; }
+.layout .quote-prefilled { margin-bottom: 24px; padding: 14px 18px; background: #f2eaf7; border-left: 3px solid #7334a5; font-size: .92rem; line-height: 1.55; }
+@media (max-width: 640px) {
+  .layout .pf-site-header__inner { min-height: 74px; }
+  .layout .pf-site-header__brand, .layout .pf-site-header__brand img { width: 74px; height: 60px; }
+  .layout .pf-announcement-bar__text { font-size: .63rem; line-height: 1.4; }
+  .layout .quote-header { margin-bottom: 42px; }
+  .layout .quote-success-content .btn { width: 100%; }
+  .layout .quote-page { padding-top: 32px; }
+}
+
+/* Customer tracking: private owner tools are intentionally unaffected. */
+.pf-tracker.pf-tracker--customer { color: #191919; max-width: 960px; padding: 36px 22px 80px; }
+.pf-tracker--customer .pf-tracker-brand img { width: 86px; height: 74px; margin-bottom: 26px; }
+.pf-tracker--customer h1 { font-size: clamp(2.25rem, 5vw, 3.5rem); font-weight: 700; letter-spacing: -.045em; }
+.pf-tracker--customer p { color: #484848; }
+.pf-tracker--customer a, .pf-tracker--customer .pf-eyebrow { color: #7334a5; }
+.pf-tracker--customer small { color: #626262; }
+.pf-tracker--customer .pf-tracker-card { background: #f7f6f4; border: 1px solid #dedbd8; border-radius: 0; }
+.pf-tracker--customer .pf-production-progress { background: #f7f6f4; border: 1px solid #dedbd8; border-radius: 0; }
+.pf-tracker--customer .pf-production-progress__header h2 { color: #191919; }
+.pf-tracker--customer .pf-production-progress__count, .pf-tracker--customer .pf-production-progress__current { color: #58277e !important; }
+.pf-tracker--customer .pf-production-progress__track { background: #e9e6e2; border-color: #d7d3cf; }
+.pf-tracker--customer .pf-production-progress__fill { background: #7334a5; }
+.pf-tracker--customer .pf-production-progress__stage { color: #626262; }
+.pf-tracker--customer .pf-production-progress__stage svg { background: #fff; border-color: #dedbd8; color: #626262; }
+.pf-tracker--customer .pf-production-progress__stage.is-done { color: #58277e; }
+.pf-tracker--customer .pf-production-progress__stage.is-done svg { background: #f2eaf7; border-color: #b99bcf; color: #7334a5; }
+.pf-tracker--customer .pf-production-progress__stage.is-current { color: #191919; }
+.pf-tracker--customer .pf-production-progress__stage.is-current svg { color:#fff; background:#7334a5; border-color:#7334a5; box-shadow:none; }
+@media (max-width: 420px) { .pf-tracker--customer .pf-production-progress__stages { grid-template-columns: repeat(3,minmax(0,1fr)); row-gap: 15px; } }
