@@ -32,10 +32,22 @@ export default function CustomTShirts() {
           <div className="container">
             <p className="hero-eyebrow">PRINTFLOW STUDIO SERVICES</p>
             <h1>Custom T-Shirt Printing in Chattanooga, TN</h1>
-            <p className="hero-support">We turn your logo, artwork, or idea into custom apparel you will be proud to wear. Whether you need a single special shirt or matching apparel for your entire organization, we make the printing process simple.</p>
+            <p className="hero-support">Need a custom shirt in Chattanooga? We turn your logo, artwork, or idea into full-color printed apparel. Order one standard tee with no minimum or outfit your entire crew. Standard custom tees start at ${PRICING_OFFERS.customShirtStartingPrice.toFixed(2)}; we confirm the final price and proof before printing.</p>
             <div className="hero-ctas mt-4" style={{ display: 'flex', gap: '15px', justifyContent: 'center', flexWrap: 'wrap' }}>
               <Link to="/request-quote" className="btn btn-primary">Get a Custom Quote</Link>
-              <Link to="/our-work" className="btn btn-outline">See Printed Examples</Link>
+              <a href="/2027/custom-apparel" className="btn btn-outline">See Printed Examples</a>
+            </div>
+          </div>
+        </section>
+
+        <section className="seo-faqs section bg-secondary">
+          <div className="container">
+            <h2>Custom Apparel for Chattanooga Businesses, Churches &amp; Families</h2>
+            <div className="faq-grid">
+              <div className="faq-item"><h3>One personalized shirt</h3><p>For birthdays, gifts, or testing a design, start with <Link to="/custom-shirts-no-minimum-chattanooga">one custom T-shirt with no minimum</Link>. Share the desired size, color, print placement and artwork.</p></div>
+              <div className="faq-item"><h3>Logo shirts and staff apparel</h3><p>For a business crew, church ministry or community event, share quantities by size, garment style and deadline. Explore <Link to="/business-shirts-chattanooga">business apparel</Link>, <Link to="/church-shirts-chattanooga">church shirts</Link> and our <Link to="/blog/how-to-plan-custom-shirts-for-church-team-or-event">group order checklist</Link>.</p></div>
+              <div className="faq-item"><h3>Local pickup or nationwide shipping</h3><p>We serve Chattanooga, Hamilton County, Hixson and Cleveland. Pickup is arranged after order confirmation and quality checks; nationwide shipping is available. Tell us your needed-by date so we can confirm timing.</p></div>
+              <div className="faq-item"><h3>Already have a heat press?</h3><p>Order <Link to="/dtf-transfers-chattanooga">ready-to-press custom DTF transfers</Link> instead of finished garments. Choose the artwork, desired print width and quantity and we will confirm your quote.</p></div>
             </div>
           </div>
         </section>

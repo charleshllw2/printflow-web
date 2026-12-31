@@ -74,3 +74,20 @@ test('2027 storefront adds public SEO metadata, local business identity and disc
  for(const path of paths){const html=await readFile(path,'utf8');assert.match(html,/name="robots" content="index,follow,max-image-preview:large"/);assert.match(html,/property="og:image"/);assert.match(html,/\+14235583692/);assert.match(html,/hello@printflowstudio\.com/);assert.match(html,/href="\/custom-shirts-no-minimum-chattanooga"/);assert.match(html,/href="\/blog"/);const ga=(process.env.GA4_MEASUREMENT_ID??'G-MW2N70WBQ4').trim();if(ga)assert.equal((html.match(/googletagmanager\.com\/gtag\/js\?id=/g)||[]).length,1);}
  const home=await readFile('dist/index.html','utf8');assert.match(home,/No minimum order on standard tees/);const dtf=await readFile('dist/2027/custom-dtf.html','utf8');assert.match(dtf,/printflow-original-dtf-hero\.jpg/);const quote=await readFile('dist/2027/quote-information.html','utf8');assert.match(quote,/noindex,nofollow/);assert.doesNotMatch(quote,/googletagmanager\.com\/gtag\/js\?id=/);
 });
+
+test('local-priority pages and practical DTF resources are discoverable',async()=>{
+ const sitemap=await readFile('dist/sitemap.xml','utf8');
+ const guide='/blog/dtf-gang-sheet-planning-guide';
+ assert.ok(sitemap.includes(origin+guide));
+ const dtf=await readFile('dist/dtf-transfers-chattanooga.html','utf8');
+ assert.match(dtf,/Custom Ready-to-Press DTF Transfers in Chattanooga/);
+ assert.ok(dtf.includes(guide));
+ const shirts=await readFile('dist/custom-t-shirts-chattanooga.html','utf8');
+ assert.ok(shirts.includes('/2027/custom-apparel'));
+ assert.ok(shirts.includes('/custom-shirts-no-minimum-chattanooga'));
+ const article=await readFile('dist'+guide+'.html','utf8');
+ assert.ok(article.includes('/request-quote?service=dtf-transfers'));
+ assert.ok(article.includes('/dtf-transfers-chattanooga'));
+ assert.match(article,/datePublished":"2026-12-30"/);
+ assert.match(await readFile('dist/blog/caring-for-dtf-printed-apparel.html','utf8'),/Quick DTF washing instructions/);
+});

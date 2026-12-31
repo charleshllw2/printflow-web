@@ -12,6 +12,7 @@ export interface BlogPostItem {
     category: GuideCategory;
     readTime: string;
     date: string;
+    updatedDate?: string;
     image: string;
     imageAlt: string;
     author: string;
@@ -31,6 +32,25 @@ export const GUIDE_CATEGORIES: ("All Guides" | GuideCategory)[] = [
 ];
 
 export const BLOG_POSTS: BlogPostItem[] = [
+    {
+        id: "dtf-gang-sheet-planning-guide",
+        title: "How to Plan a DTF Gang Sheet: Sizes, Counts & Artwork",
+        seoTitle: "DTF Gang Sheet Planning Guide | Chattanooga | PrintFlow Studio",
+        metaDescription: "Plan a ready-to-press DTF gang sheet with design quantities, visible print widths, transparent artwork and cutting space. Request custom DTF transfers in Chattanooga.",
+        excerpt: "Ordering several logos or designs? Learn how to list print widths, count repeats, prepare clean artwork and check a gang sheet before you send your order.",
+        category: "Artwork & Sizing",
+        readTime: "5 min read",
+        date: "December 30, 2026",
+        image: "/2027/images/printflow-original-dtf-hero.jpg",
+        imageAlt: "Two Tennessee Christmas tree DTF transfers on the PrintFlow Studio heat press",
+        author: "Charles Holloway",
+        ctaTitle: "Ready to Plan Your Custom DTF Transfers?",
+        ctaText: "Share your individual design sizes and quantities, artwork files and target date. We will review your requirements and confirm your transfer quote.",
+        ctaLink: "/request-quote?service=dtf-transfers",
+        ctaButtonLabel: "Request a DTF Transfer Quote",
+        secondaryCtaLink: "/dtf-transfers-chattanooga",
+        secondaryCtaLabel: "Explore Chattanooga DTF Services"
+    },
     {
         id: "how-custom-shirt-orders-work",
         title: "How the Custom Shirt & DTF Order Process Works at PrintFlow Studio",
@@ -71,20 +91,21 @@ export const BLOG_POSTS: BlogPostItem[] = [
     },
     {
         id: "caring-for-dtf-printed-apparel",
-        title: "Caring for DTF-Printed Apparel So Your Prints Last",
-        seoTitle: "How to Wash & Care for DTF-Printed Shirts | PrintFlow Studio",
-        metaDescription: "Keep custom DTF-printed t-shirts and hoodies vibrant wash after wash. Learn washing temperatures, detergent tips, drying advice, and how to store unpressed transfers.",
+        title: "DTF Washing Instructions: How to Care for Printed Shirts",
+        seoTitle: "DTF Transfer Washing Instructions | PrintFlow Studio",
+        metaDescription: "How to wash DTF-printed shirts: wait 24 hours, turn inside out, wash cold, use mild detergent and dry low. Practical care advice for custom apparel.",
         excerpt: "Proper laundry care keeps Direct-to-Film prints flexible and vibrant for the life of the garment. Here is how to wash, dry, and care for custom printed tees and hoodies.",
         category: "Printing & Care",
         readTime: "5 min read",
         date: "October 22, 2026",
+        updatedDate: "December 30, 2026",
         image: "/moon_rose_shirt_framed.png",
         imageAlt: "Flat-lay custom black t-shirt with detailed DTF graphic showing crisp ink coverage",
         author: "Charles Holloway",
         ctaTitle: "Have Questions About Custom Shirts or Pressing Transfers?",
         ctaText: "Explore original apparel designs in our Collections or request a quote for custom shirts and ready-to-press DTF transfers.",
-        ctaLink: "/2027/collections",
-        ctaButtonLabel: "Explore Collections",
+        ctaLink: "/dtf-transfers-chattanooga",
+        ctaButtonLabel: "Explore Custom DTF Transfers",
         secondaryCtaLink: "/request-quote",
         secondaryCtaLabel: "Start a Custom Quote"
     },

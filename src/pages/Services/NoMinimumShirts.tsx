@@ -31,8 +31,8 @@ export default function NoMinimumShirts() {
         <section className="seo-hero">
           <div className="container">
             <p className="hero-eyebrow">SMALL QUANTITY PRINTING</p>
-            <h1>You Don&apos;t Need to Order 100 Shirts</h1>
-            <p className="hero-support">Sometimes you just need one shirt for a birthday gift, or five shirts for a weekend trip or small crew. We offer flexible, no-minimum custom shirt printing without sacrificing full-color print quality.</p>
+            <h1>Custom T-Shirts in Chattanooga — No Minimum Order</h1>
+            <p className="hero-support">Order one personalized standard tee in Chattanooga, or a few shirts for a weekend trip, birthday gift or small crew. Our standard custom tees have no minimum order; we'll confirm your artwork, print placement and pricing before production.</p>
             <Link to="/request-quote?service=single-shirt" className="btn btn-primary mt-4">Start Small Order</Link>
           </div>
         </section>
@@ -64,8 +64,9 @@ export default function NoMinimumShirts() {
         <section className="seo-cta section" style={{ textAlign: 'center' }}>
           <div className="container">
             <h2>Have an Idea for One Shirt (or a Few)?</h2>
-            <p style={{ margin: '20px auto', maxWidth: '600px', color: 'var(--text-secondary)' }}>Upload your artwork or describe what you want to make in our quick quote form.</p>
+            <p style={{ margin: '20px auto', maxWidth: '600px', color: 'var(--text-secondary)' }}>Upload your artwork or describe what you want to make in our quick quote form. Choose Chattanooga-area pickup by arrangement or nationwide shipping. Standard tee pricing starts at ${PRICING_OFFERS.customShirtStartingPrice.toFixed(2)}; other garments, print locations and design needs are confirmed in your quote.</p>
             <Link to="/request-quote?service=single-shirt" className="btn btn-primary">Make My Custom Shirt</Link>
+            <p style={{ marginTop: "18px" }}>See <a href="/2027/custom-apparel">real custom apparel examples</a> or <Link to="/custom-t-shirts-chattanooga">compare our Chattanooga T-shirt printing options</Link>.</p>
           </div>
         </section>
       </main>

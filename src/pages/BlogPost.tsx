@@ -25,6 +25,37 @@ function EditorialGuideAdSlot() {
 
 function renderArticleBody(id: string) {
     switch (id) {
+        case "dtf-gang-sheet-planning-guide":
+            return (
+                <>
+                    <p>A DTF gang sheet groups multiple ready-to-press graphics on one sheet. It is useful when a local clothing brand needs a few repeat logos, a church needs several names, or a customer wants a front and a back design for different garments. You cut the individual transfers apart and press them according to the instructions supplied for your film and garment.</p>
+                    <h2>1. Start with a design and quantity list</h2>
+                    <p>Before arranging artwork, count each graphic at its intended printed width. Do not assume that every shirt requires the same size of artwork. Make a separate line for each placement and size.</p>
+                    <ul className="post-list">
+                        <li><strong>Example:</strong> six 3.5-inch-wide left-chest logos for adult tees.</li>
+                        <li>Six 10-inch-wide full-back logos for those same shirts.</li>
+                        <li>Two 8-inch-wide youth graphics, if the order includes youth garments.</li>
+                    </ul>
+                    <p>This example contains 14 individual transfers. The height of each design depends on its aspect ratio; share both dimensions if the layout has strict placement requirements. Check our <Link to="/blog/choosing-the-right-shirt-print-size">shirt print size guide</Link> for placement ideas.</p>
+                    <h2>2. Prepare the artwork at its actual print size</h2>
+                    <p>For raster artwork, aim for 300 DPI at the intended visible print size. A graphic intended to print 10 inches wide should have roughly 3,000 pixels across its visible artwork, rather than counting transparent padding as image width. Use a transparent PNG or a suitable vector file and retain the original layered file. Merely changing a low-resolution file's DPI number does not add detail.</p>
+                    <p>Before exporting, remove accidental backgrounds and stray edge pixels, inspect small lettering, and measure the visible artwork. Our <Link to="/blog/how-to-prepare-artwork-for-dtf-printing">DTF artwork preparation guide</Link> covers file formats and transparent backgrounds.</p>
+                    <h2>3. Leave room to cut each transfer apart</h2>
+                    <p>Arrange graphics so each transfer can be separated without clipping another design. Leave a cutting gap and edge margin appropriate to the sheet and supplier; confirm the printable dimensions and spacing before building a finished layout. If you are unsure, send individual files and a count list instead of guessing a sheet dimension.</p>
+                    <h2>4. Double-check before ordering</h2>
+                    <ul className="post-list">
+                        <li>Match every label and quantity to your order count.</li>
+                        <li>Verify the visible print width rather than the canvas width.</li>
+                        <li>Ensure no artwork overlaps and leave cutting space.</li>
+                        <li>Specify the intended garment and placement, especially for heat-sensitive fabrics.</li>
+                        <li>Follow the supplied pressing and peel instructions; do a sample before producing a full batch.</li>
+                    </ul>
+                    <h2>5. Request a custom DTF quote in Chattanooga</h2>
+                    <p>Send your artwork, size list, quantity for each design, target date and pickup or shipping preference through our <Link to="/request-quote?service=dtf-transfers">transfer quote form</Link>. We serve Chattanooga and nearby communities with local pickup by arrangement, plus nationwide shipping. We will confirm your requirements and quote rather than assume your artwork will fit a particular sheet.</p>
+                    <p>Need the shirts printed as well? Our <Link to="/custom-t-shirts-chattanooga">custom T-shirt printing service</Link> can produce finished apparel, including single standard tees with no minimum order. After pressing, share our <Link to="/blog/caring-for-dtf-printed-apparel">DTF washing instructions</Link> with your customers.</p>
+                </>
+            );
+
         case "how-custom-shirt-orders-work":
             return (
                 <>
@@ -168,6 +199,8 @@ function renderArticleBody(id: string) {
         case "caring-for-dtf-printed-apparel":
             return (
                 <>
+                    <h2>Quick DTF washing instructions</h2>
+                    <p>Wait at least 24 hours after pressing, turn the garment inside out, machine wash cold on a gentle cycle with mild detergent, avoid bleach and liquid softener, and tumble dry low or hang dry. Do not iron directly over the print or dry clean. Follow the care label and any transfer-specific instructions included with your order.</p>
                     <p>
                         Modern Direct-to-Film (DTF) prints are engineered to flex with your shirt fibers and keep their vibrant color wash after wash—without the brittle cracking common to cheap iron-on vinyl. However, just like high-end athletic wear or screen-printed merch, how you wash and dry a custom garment plays a huge role in how crisp the graphic looks a year or two down the road.
                     </p>
@@ -209,11 +242,11 @@ function renderArticleBody(id: string) {
 
                     <h2>6. Never Iron Directly Over the Printed Graphic</h2>
                     <p>
-                        Touching a hot household iron directly to an exposed DTF print will melt or smear the ink and transfer film instantly. If your shirt is wrinkled around the graphic:
+                        Avoid direct heat on a DTF graphic. High heat can damage the print. If the garment care label allows ironing and your shirt is wrinkled around the graphic:
                     </p>
                     <ul className="post-list">
-                        <li>Turn the garment <strong>inside out</strong> and press lightly on the reverse side using low-to-medium heat, <em>or</em></li>
-                        <li>Lay a clean sheet of parchment paper or a thin cotton pressing cloth completely over the design before pressing briefly, <em>or</em></li>
+                        <li>Turn the garment <strong>inside out</strong> and use only the heat setting permitted by its care label, avoiding the printed area, <em>or</em></li>
+                        <li>Press adjacent unprinted fabric using a pressing cloth if needed, <em>or</em></li>
                         <li>Use a handheld garment steamer from the inside of the shirt.</li>
                     </ul>
                     <p>
@@ -557,7 +590,7 @@ export default function BlogPost() {
         );
     }
 
-    const relatedPosts = BLOG_POSTS.filter((p) => p.id !== post.id).slice(0, 3);
+    const relatedPosts = BLOG_POSTS.filter((p) => p.id !== post.id).sort((a, b) => Number(b.category === post.category) - Number(a.category === post.category)).slice(0, 3);
 
     const articleSchema = JSON.stringify({
         "@context": "https://schema.org",
@@ -566,6 +599,7 @@ export default function BlogPost() {
         "description": post.metaDescription,
         "image": [`https://www.printflowstudio.com${post.image}`],
         "datePublished": new Date(`${post.date} 12:00:00 GMT`).toISOString().slice(0, 10),
+        ...(post.updatedDate ? { "dateModified": new Date(`${post.updatedDate} 12:00:00 GMT`).toISOString().slice(0, 10) } : {}),
         "publisher": { "@id": "https://www.printflowstudio.com/#organization" },
         "author": {
             "@type": "Person",
@@ -589,7 +623,7 @@ export default function BlogPost() {
                 <header className="post-header">
                     <div className="container">
                         <div className="post-meta">
-                            {post.category} • {post.readTime} • By {post.author}
+                            {post.category} • {post.readTime} • By {post.author}{post.updatedDate ? ` • Updated ${post.updatedDate}` : ""}
                         </div>
                         <h1 className="post-title">{post.title}</h1>
                         <Link to="/blog" className="btn btn-secondary">
