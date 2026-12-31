@@ -22,8 +22,8 @@ export default function NoMinimumShirts() {
   return (
     <Layout>
       <SEO
-        title="No-Minimum & Single Custom Shirts Chattanooga | PrintFlow Studio"
-        description="Need just one custom shirt or a small batch? PrintFlow Studio prints full-color custom T-shirts in Chattanooga with no minimum order requirement on standard tees."
+        title="Custom T-Shirts with No Minimum | Chattanooga | PrintFlow Studio"
+        description="Order one custom T-shirt or a small batch in Chattanooga. No minimum order on standard tees; local pickup by arrangement or nationwide shipping. Request a quote."
         canonicalUrl="https://www.printflowstudio.com/custom-shirts-no-minimum-chattanooga"
         schema={schema}
       />

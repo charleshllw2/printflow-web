@@ -23,7 +23,7 @@ export default function CustomTShirts() {
     <Layout>
       <SEO
         title="Custom T-Shirt Printing Chattanooga TN | PrintFlow Studio"
-        description="Custom T-shirt printing in Chattanooga, TN. No complicated ordering—from one single shirt to group orders for businesses, churches, reunions, and events."
+        description="Custom T-shirt printing in Chattanooga, TN. No minimum order on standard tees, from a single shirt to group apparel for businesses, churches and events. Request a quote."
         canonicalUrl="https://www.printflowstudio.com/custom-t-shirts-chattanooga"
         schema={schema}
       />

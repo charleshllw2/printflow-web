@@ -33,7 +33,7 @@ for (const url of urls) test(url, async () => {
     assert.equal(article.publisher['@id'],origin+'/#organization');
   }
   if(path==='/'||path.startsWith('/2027/')) assert.match(html,/src="\/2027\/images\//);
-  else assert.match(html,/src="\/printflow-logo-transparent\.png"/);
+  else assert.match(html,/src="(?:\/printflow-logo-transparent\.png|\/2027\/images\/d0a0b40c7d97bafc7e80\.jpg)"/);
   assert.doesNotMatch(html,/src="\/printflow-logo-original\.png"/);
   assert.ok(!graph.some(e=>e.aggregateRating||e.review||e.geo||e.address));
   if(path!=='/')assert.ok(graph.some(e=>e['@type']==='BreadcrumbList'));
@@ -68,3 +68,9 @@ test('important public pages have incoming links',()=>{
  for(const url of urls){const path=new URL(url).pathname;assert.ok(incoming.has(path),`orphan: ${path}`);}
 });
 
+
+test('2027 storefront adds public SEO metadata, local business identity and discoverable links',async()=>{
+ const paths=['dist/index.html','dist/2027/collections.html','dist/2027/custom-apparel.html','dist/2027/custom-dtf.html','dist/2027/contact.html'];
+ for(const path of paths){const html=await readFile(path,'utf8');assert.match(html,/name="robots" content="index,follow,max-image-preview:large"/);assert.match(html,/property="og:image"/);assert.match(html,/\+14235583692/);assert.match(html,/hello@printflowstudio\.com/);assert.match(html,/href="\/custom-shirts-no-minimum-chattanooga"/);assert.match(html,/href="\/blog"/);const ga=(process.env.GA4_MEASUREMENT_ID??'G-MW2N70WBQ4').trim();if(ga)assert.equal((html.match(/googletagmanager\.com\/gtag\/js\?id=/g)||[]).length,1);}
+ const home=await readFile('dist/index.html','utf8');assert.match(home,/No minimum order on standard tees/);const dtf=await readFile('dist/2027/custom-dtf.html','utf8');assert.match(dtf,/printflow-original-dtf-hero\.jpg/);const quote=await readFile('dist/2027/quote-information.html','utf8');assert.match(quote,/noindex,nofollow/);assert.doesNotMatch(quote,/googletagmanager\.com\/gtag\/js\?id=/);
+});
