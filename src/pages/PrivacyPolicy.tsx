@@ -19,7 +19,7 @@ export default function PrivacyPolicy() {
 
                 <div style={{ marginTop: "26px", color: "var(--text-secondary)", lineHeight: "1.75" }}>
                     <p style={{ marginBottom: "20px" }}>
-                        This Privacy Policy describes how {BUSINESS_INFO.name} (&quot;we,&quot; &quot;us,&quot; or &quot;our&quot;) collects, uses, and shares personal information when you visit <a href="https://www.printflowstudio.com" style={{ color: "var(--accent-color)" }}>www.printflowstudio.com</a>, submit a custom apparel or DTF transfer quote request, upload artwork files, or purchase products from our online shop.
+                        This Privacy Policy describes how {BUSINESS_INFO.name} (&quot;we,&quot; &quot;us,&quot; or &quot;our&quot;) collects, uses, and shares personal information when you visit <a href="https://www.printflowstudio.com" style={{ color: "var(--accent-color)" }}>www.printflowstudio.com</a>, submit a custom apparel or DTF transfer quote request, upload artwork files, or purchase products through PrintFlow Studio.
                     </p>
 
                     <h2 style={{ color: "var(--text-primary)", fontSize: "1.4rem", marginTop: "35px", marginBottom: "12px" }}>1. Information We Collect</h2>
@@ -31,7 +31,7 @@ export default function PrivacyPolicy() {
                             <strong>Information You Provide Directly:</strong> When you request a custom quote or contact us, you may provide your name, email address, phone number, business or organization name, target needed-by date, Chattanooga pickup or shipping preferences, project notes, and uploaded artwork or logo files.
                         </li>
                         <li style={{ marginBottom: "10px" }}>
-                            <strong>Payment &amp; Checkout Information:</strong> Online shop purchases are processed securely through Stripe Checkout (or external marketplaces such as Etsy when you choose an external listing link). Payment card numbers are collected directly by the payment processor and are never stored on PrintFlow Studio servers.
+                            <strong>Payment &amp; Checkout Information:</strong> Online payments are processed securely through Stripe Checkout (or external marketplaces such as Etsy when you choose an external listing link). Payment card numbers are collected directly by the payment processor and are never stored on PrintFlow Studio servers.
                         </li>
                         <li style={{ marginBottom: "10px" }}>
                             <strong>Automatically Collected Technical Data:</strong> Our website and analytics tools automatically receive basic technical data—such as IP address, browser type, device type, approximate region, pages visited, and referring URLs—through cookies and similar web technologies.
@@ -95,7 +95,7 @@ export default function PrivacyPolicy() {
                             <strong>Inquiry delivery (Resend):</strong> Contact messages, custom quote details, and optional artwork attachments are transmitted through Resend to PrintFlow Studio’s business email inbox so we can review and respond to your project. Firebase is used for administrative access and historical records.
                         </li>
                         <li style={{ marginBottom: "10px" }}>
-                            <strong>Stripe &amp; Print Partners:</strong> Direct shop checkout transactions are processed by Stripe. Certain ready-made garment styles or external storefront orders may be fulfilled in coordination with PrintFlow Studio&apos;s production partners or Printify/Etsy storefronts using only the shipping details needed to deliver your order.
+                            <strong>Stripe &amp; Print Partners:</strong> Stripe checkout transactions are processed by Stripe. Certain ready-made garment styles or external storefront orders may be fulfilled in coordination with PrintFlow Studio&apos;s production partners or Printify/Etsy storefronts using only the shipping details needed to deliver your order.
                         </li>
                     </ul>
 

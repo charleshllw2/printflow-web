@@ -206,7 +206,7 @@ export default function Quote() {
           <div className="quote-step-content animate-fade-in">
             <h2>Artwork</h2>
             <div className="quote-options-grid">
-              {['I have print-ready artwork', 'I have artwork but need help', 'Using a PrintFlow shop/transfer design', 'I need a design created'].map(opt => (
+              {['I have print-ready artwork', 'I have artwork but need help', 'Using a PrintFlow collection or transfer design', 'I need a design created'].map(opt => (
                 <button key={opt} type="button" className={`quote-option-btn ${artworkStatus === opt ? 'selected' : ''}`} onClick={() => setArtworkStatus(opt)}>
                   {opt}
                 </button>

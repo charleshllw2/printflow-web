@@ -9,9 +9,10 @@ test('shop page redirection excludes all four existing blog images and other ima
  assert.ok(routes.some(r=>r.source==='/shop'&&!r.permanent));
  assert.ok(routes.some(r=>r.source==='/shop/:path([^./]+)+'&&!r.permanent));
  assert.ok(!routes.some(r=>r.source==='/shop/:path*'));
+ assert.ok(config.redirects.some(r=>r.source==='/dtf-transfers'&&r.destination==='/2027/custom-dtf'&&!r.permanent));
  // Equivalent matcher for the repeated dot-free path parameter.
  const matches=path=>routes.some(r=>r.source===path || (r.source==='/shop/:path([^./]+)+'&&/^\/shop(?:\/[^./]+)+$/.test(path)));
- for(const path of ['/shop','/shop/old-shirt','/shop/old/collection','/dtf-transfers']) assert.equal(matches(path),true,path);
+ for(const path of ['/shop','/shop/old-shirt','/shop/old/collection']) assert.equal(matches(path),true,path);
  for(const path of ['/shop/chattanooga-bridge.jpg','/shop/management-dogs.jpg','/shop/social-battery.jpg','/shop/scenic-city-sweater-weather.jpg','/shop/nested/sample.PNG','/shop/sample.webp','/shop/sample.svg','/shop/sample.gif']) assert.equal(matches(path),false,path);
 });
 test('named pages and blog metadata have no shop or premade catalog navigation',async()=>{
@@ -48,4 +49,15 @@ test('mocked accepted email remains successful if private intake fails; actual e
   globalThis.fetch=oldFetch;console.error=oldLog;
   for(const key of keys) if(original[key]===undefined)delete process.env[key];else process.env[key]=original[key];
  }
+});
+
+test('standard tee pricing matches public copy and legacy checkout while transfers retain separate pricing',async()=>{
+ const source=async path=>readFile(new URL('../'+path,import.meta.url),'utf8');
+ const settings=await source('src/data/businessSettings.ts');
+ assert.match(settings,/customShirtStartingPrice: 29\.99/);
+ assert.match(settings,/shopStandardTeePrice: 29\.99/);
+ assert.match(settings,/transferBundlePrice: 27\.99/);
+ assert.match(await source('api/create-shop-checkout.js'),/UNIT_AMOUNT = 2999/);
+ assert.match(await source('launch-2027/custom-apparel.html'),/Standard custom tees start at \$29\.99/);
+ assert.doesNotMatch(await source('src/pages/Quote.tsx'),/shop\/transfer design/i);
 });

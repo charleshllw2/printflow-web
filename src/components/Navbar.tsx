@@ -8,7 +8,7 @@ import '../styles/Navbar.css';
 
 const PRIMARY_NAV_ITEMS = [
     { label: 'Collections', to: '/2027/collections' },
-    { label: 'Custom DTF', to: '/dtf-transfers-chattanooga' },
+    { label: 'Custom DTF', to: '/2027/custom-dtf' },
     { label: 'Custom Orders', to: '/services' },
     { label: 'About', to: '/about' },
     { label: 'Contact', to: '/about#contact' },
@@ -191,6 +191,7 @@ export default function Navbar() {
                                     <li key={item.to}>
                                         <Link
                                             to={item.to}
+                                            reloadDocument={item.to === '/2027/custom-dtf'}
                                             className={`pf-desktop-nav__link ${active ? 'is-active' : ''}`}
                                             aria-current={active ? 'page' : undefined}
                                         >
@@ -207,7 +208,7 @@ export default function Navbar() {
                             type="button"
                             className="pf-utility-btn"
                             onClick={() => setSearchOpen(true)}
-                            aria-label="Search store and guides"
+                            aria-label="Search collections and guides"
                             aria-haspopup="dialog"
                             aria-expanded={searchOpen}
                         >
@@ -329,7 +330,7 @@ export default function Navbar() {
                                             {searchResults.apparel.map((product) => (
                                                 <li key={product.id}>
                                                     <Link
-                                                        to={`/shop/${product.slug}`}
+                                                        to="/2027/collections"
                                                         className="pf-search-item"
                                                         onClick={() => setSearchOpen(false)}
                                                     >
@@ -363,7 +364,8 @@ export default function Navbar() {
                                             {searchResults.transfers.map((transfer) => (
                                                 <li key={transfer.id}>
                                                     <Link
-                                                        to="/dtf-transfers"
+                                                        to="/2027/custom-dtf"
+                                                        reloadDocument
                                                         className="pf-search-item"
                                                         onClick={() => setSearchOpen(false)}
                                                     >
@@ -470,6 +472,7 @@ export default function Navbar() {
                                     <li key={item.to}>
                                         <Link
                                             to={item.to}
+                                            reloadDocument={item.to === '/2027/custom-dtf'}
                                             className={`pf-mobile-drawer__link ${active ? 'is-active' : ''}`}
                                             aria-current={active ? 'page' : undefined}
                                             onClick={() => setMobileOpen(false)}

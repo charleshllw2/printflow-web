@@ -12,7 +12,7 @@ const PRODUCTS = {
 };
 const ALLOWED_SIZES = new Set(["S", "M", "L", "XL"]);
 const ALLOWED_COLORS = new Set(["Black", "White", "Sand"]);
-const UNIT_AMOUNT = 2799;
+const UNIT_AMOUNT = 2999;
 
 export function createShopCheckoutHandler(getStripe = stripeClient) {
   return async function handler(request, response) {

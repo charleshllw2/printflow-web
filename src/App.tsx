@@ -158,7 +158,7 @@ export function AppRoutes() {
           <Route path="/2027/collections" element={<LaunchRedirect to="/2027/collections.html" />} />
           <Route path="/shop" element={<LaunchRedirect to="/2027/collections" />} />
           <Route path="/shop/:slug" element={<LaunchRedirect to="/2027/collections" />} />
-          <Route path="/dtf-transfers" element={<LaunchRedirect to="/2027/collections" />} />
+          <Route path="/dtf-transfers" element={<LaunchRedirect to="/2027/custom-dtf" />} />
 
           {/* Catch-all 404 */}
           <Route path="*" element={<NotFound />} />

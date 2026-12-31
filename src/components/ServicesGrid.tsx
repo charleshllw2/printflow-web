@@ -27,8 +27,8 @@ export default function ServicesGrid() {
                     {/* Card 2b */}
                     <div className="service-card">
                         <h3>Ready-to-Press DTF Designs</h3>
-                        <p>Browse premade PrintFlow Studio transfer designs in 5 widths—ready to apply with a commercial heat press.</p>
-                        <Link to="/dtf-transfers" className="btn btn-primary">Browse Premade Transfers</Link>
+                        <p>Explore PrintFlow Studio transfer examples and request ready-to-press designs for your commercial heat press.</p>
+                        <a href="/2027/custom-dtf" className="btn btn-primary">View Transfer Examples</a>
                     </div>
 
                     {/* Card 3 */}

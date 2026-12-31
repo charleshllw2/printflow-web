@@ -16,7 +16,7 @@ async function checkout(body) {
 test('shipping is a server-set $5.99 per order even for multiple shirts',async()=>{
  const {params,res}=await checkout({quantity:3,deliveryMethod:'shipping',shippingAmount:0});
  assert.equal(res.code,200); assert.equal(params.shipping_options[0].shipping_rate_data.fixed_amount.amount,599);
- assert.equal(params.line_items[0].quantity,3); assert.equal(params.line_items[0].price_data.unit_amount,2799);
+ assert.equal(params.line_items[0].quantity,3); assert.equal(params.line_items[0].price_data.unit_amount,2999);
  assert.deepEqual(params.shipping_address_collection.allowed_countries,['US']);
  assert.equal(params.metadata.deliveryMethod,'shipping'); assert.equal(params.automatic_tax,undefined);
 });

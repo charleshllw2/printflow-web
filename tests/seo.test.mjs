@@ -37,7 +37,7 @@ for (const url of urls) test(url, async () => {
   assert.doesNotMatch(html,/src="\/printflow-logo-original\.png"/);
   assert.ok(!graph.some(e=>e.aggregateRating||e.review||e.geo||e.address));
   if(path!=='/')assert.ok(graph.some(e=>e['@type']==='BreadcrumbList'));
-  if(path.startsWith('/shop/')){const product=graph.find(e=>e['@type']==='Product');assert.ok(product);assert.equal(product.offers.price,'27.99');assert.ok(!product.offers.availability);}
+  if(path.startsWith('/shop/')){const product=graph.find(e=>e['@type']==='Product');assert.ok(product);assert.equal(product.offers.price,'29.99');assert.ok(!product.offers.availability);}
   for(const [,href] of html.matchAll(/<a[^>]*href="([^"]+)"/g)){
     const linked=new URL(href.replaceAll('&amp;','&'),url);
     if(linked.origin!==origin)continue;
@@ -63,7 +63,7 @@ test('error pages excluded and sitemap URLs unique',async()=>{
  assert.match(await readFile('dist/404.html','utf8'),/noindex/);
  assert.match(await readFile('dist/app-shell.html','utf8'),/noindex/);
 });
-test('shop routes redirect without deleting old catalog source',async()=>{for(const source of ['/shop',shopPageSource,'/dtf-transfers']) assert.ok(config.redirects.some(r=>r.source===source&&r.destination==='/2027/collections'&&r.permanent===false));await access('src/data/shopProducts.ts');});
+test('shop routes redirect without deleting old catalog source',async()=>{for(const source of ['/shop',shopPageSource]) assert.ok(config.redirects.some(r=>r.source===source&&r.destination==='/2027/collections'&&r.permanent===false));assert.ok(config.redirects.some(r=>r.source==='/dtf-transfers'&&r.destination==='/2027/custom-dtf'&&r.permanent===false));await access('src/data/shopProducts.ts');});
 test('important public pages have incoming links',()=>{
  for(const url of urls){const path=new URL(url).pathname;assert.ok(incoming.has(path),`orphan: ${path}`);}
 });

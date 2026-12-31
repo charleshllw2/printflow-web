@@ -23,7 +23,7 @@
     },
     {
       "source": "/dtf-transfers",
-      "destination": "/2027/collections",
+      "destination": "/2027/custom-dtf",
       "permanent": false
     },
     {

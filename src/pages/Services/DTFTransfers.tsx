@@ -30,7 +30,7 @@ export default function DTFTransfers() {
             <p className="hero-support">Have your own commercial heat press? We print vibrant, full-color Direct-to-Film transfers from your artwork—ready to press onto cotton, polyester, blends, and fleece. Available for Chattanooga pickup by arrangement or nationwide shipping.</p>
             <div className="hero-ctas mt-4" style={{ display: 'flex', gap: '15px', justifyContent: 'center', flexWrap: 'wrap' }}>
               <Link to="/request-quote?service=dtf-transfers" className="btn btn-primary">Order Custom Transfers</Link>
-              <Link to="/dtf-transfers" className="btn btn-outline">Browse Premade Transfer Designs</Link>
+              <a href="/2027/custom-dtf" className="btn btn-outline">View Transfer Examples</a>
             </div>
           </div>
         </section>

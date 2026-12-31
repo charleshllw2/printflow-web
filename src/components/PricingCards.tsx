@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import '../styles/PricingCards.css';
+import { PRICING_OFFERS } from '../data/businessSettings';
 
 export default function PricingCards() {
     return (
@@ -19,7 +20,7 @@ export default function PricingCards() {
                             </h3>
                             <div className="pricing-price">
                                 <span className="starting-at">Starting at</span>
-                                <span className="price-value">$27.99</span>
+                                <span className="price-value">${PRICING_OFFERS.customShirtStartingPrice.toFixed(2)}</span>
                             </div>
                             <p className="pricing-desc">Professionally printed custom apparel for individuals, gifts, brands, events, and organizations.</p>
                             <ul className="pricing-features">

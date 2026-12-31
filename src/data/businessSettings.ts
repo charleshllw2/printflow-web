@@ -14,9 +14,9 @@ export const BUSINESS_INFO = {
 
 export const PRICING_OFFERS = {
   // Starting price for a single custom printed standard tee
-  customShirtStartingPrice: 27.99,
+  customShirtStartingPrice: 29.99,
   // Price for ready-made original design standard tees in /shop (must match UNIT_AMOUNT in api/create-shop-checkout.js)
-  shopStandardTeePrice: 27.99,
+  shopStandardTeePrice: 29.99,
   // Business Apparel Starter Pack offer
   businessStarterPackQty: 10,
   businessStarterPackStartingPrice: 199,
@@ -45,11 +45,11 @@ export const CARE_INSTRUCTIONS = [
 
 export const FULFILLMENT_POLICY = {
   pickupSummary: "Local pickup is available by arrangement in the Chattanooga, TN area.",
-  shippingSummary: "Nationwide U.S. shipping is available for custom shirts, shop designs, and ready-to-press DTF transfers.",
+  shippingSummary: "Nationwide U.S. shipping is available for custom shirts, original Collections designs, and ready-to-press DTF transfers.",
   timingSummary:
     "Because orders are made to order, production timing depends on order quantity, blank garment availability, and artwork readiness. Production time is separate from carrier transit time—include your needed-by date when requesting a quote so we can confirm a realistic schedule.",
   returnsSummary:
-    "Because custom apparel, ready-to-press transfers, and shop garments are made to order, sales are final unless an item arrives damaged, defective, or has a production error on our part.",
+    "Because custom apparel, ready-to-press transfers, and garments from our Collections are made to order, sales are final unless an item arrives damaged, defective, or has a production error on our part.",
 };
 
 // OWNER ACTION: Privacy, analytics, and advertising configuration.
@@ -61,5 +61,5 @@ export const PRIVACY_AND_ADS_SETTINGS = {
   analyticsProvider: "Google Analytics (GA4)",
   adsenseApprovedAndActive: false,
   adsensePublisherNote:
-    "PrintFlow Studio may apply for or use third-party advertising services such as Google AdSense on informational guide pages in the future. Advertising placements are not currently active across our shop, checkout, or quote pages.",
+    "PrintFlow Studio may apply for or use third-party advertising services such as Google AdSense on informational guide pages in the future. Advertising placements are not currently active across our Collections, checkout, or quote pages.",
 };
