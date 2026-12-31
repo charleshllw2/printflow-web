@@ -107,7 +107,7 @@ function PrintFlowNewsletterPopup() {
 
 function LaunchRedirect({ to }: {to: string}) {
   useEffect(() => { window.location.replace(to); }, [to]);
-  return <a href={to}>Continue to PrintFlow Studio</a>;
+  return <main><h1>PrintFlow Studio</h1><a href={to}>Continue to PrintFlow Studio</a></main>;
 }
 export function AppRoutes() {
   const { pathname } = useLocation();
