@@ -52,6 +52,11 @@ service cloud.firestore {
         && d.stage == job.stage && d.requestedAt == job.requestedAt && d.delivery == job.delivery
         && d.updatedAt == request.time;
     }
+    // Quote inbox: only the authenticated owner may read. Server identity writes.
+    match /trackerWebsiteIntake/{id} {
+      allow read: if trackerOwner();
+      allow write: if false;
+    }
     match /trackerCustomers/{id} {
       allow read: if trackerOwner();
       allow create: if trackerOwner() && id.matches('^([0-9]{10,15}|[A-Za-z0-9]{20})$') && validCustomer(request.resource.data) && request.resource.data.createdAt == request.time;

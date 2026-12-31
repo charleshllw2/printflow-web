@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { saveWebsiteQuote, quoteEntry } from '../server/website-quote-intake.js';
 
 export const MAX_ARTWORK_BYTES = 2 * 1024 * 1024;
 const MAX_BODY_BYTES = 3 * 1024 * 1024;
@@ -68,6 +69,7 @@ export default async function handler(request, response) {
   if (Buffer.byteLength(JSON.stringify(request.body ?? '')) > MAX_BODY_BYTES) return response.status(413).json({ error: 'Artwork must be smaller than 2 MB.' });
   let data;
   try { data = validate(request.body); } catch (error) { return response.status(400).json({ error: error.message }); }
+  if (process.env.VERCEL_ENV === 'preview') return response.status(503).json({ error: 'Staging only: no quote email or order record was sent.' });
   if (!process.env.RESEND_API_KEY) return response.status(503).json({ error: 'Message delivery is temporarily unavailable. Please email hello@printflowstudio.com.' });
   // Bounded, per-instance abuse protection; the fixed recipient prevents use as an open mail relay.
   const now = Date.now();
@@ -95,6 +97,7 @@ export default async function handler(request, response) {
     });
     const result = await upstream.json().catch(() => null);
     if (!upstream.ok || !result?.id) { console.error('Inquiry delivery rejected', upstream.status); return response.status(502).json({ error: 'Your message could not be sent. Your details are still filled in; please try again or email hello@printflowstudio.com.' }); }
+    if (clean.kind === 'quote') await saveWebsiteQuote(quoteEntry(clean, attachment));
     return response.status(200).json({ success: true, reference: clean.requestId });
   } catch {
     console.error('Inquiry delivery connection failed');

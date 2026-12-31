@@ -12,6 +12,21 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/shop",
+      "destination": "/2027/collections",
+      "permanent": false
+    },
+    {
+      "source": "/shop/:path*",
+      "destination": "/2027/collections",
+      "permanent": false
+    },
+    {
+      "source": "/dtf-transfers",
+      "destination": "/2027/collections",
+      "permanent": false
+    },
+    {
       "source": "/our-work",
       "destination": "/",
       "permanent": false

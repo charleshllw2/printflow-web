@@ -66,10 +66,10 @@ export default function Footer() {
 
                 <div className="pf-footer__nav-grid">
                     <div className="pf-footer__col">
-                        <h2 className="pf-footer__heading">Shop &amp; Transfers</h2>
+                        <h2 className="pf-footer__heading">Collections &amp; Transfers</h2>
                         <ul className="pf-footer__list" role="list">
-                            <li><Link to="/shop">Shop Graphic Apparel</Link></li>
-                            <li><Link to="/dtf-transfers">Ready-to-Press DTF Transfers</Link></li>
+                            <li><a href="/2027/collections">View Collections</a></li>
+                            <li><a href="/2027/custom-dtf">Custom DTF</a></li>
                             <li><Link to="/dtf-transfers-chattanooga">Custom DTF Transfers</Link></li>
                             <li><Link to="/request-quote">Start a Custom Order</Link></li>
                         </ul>

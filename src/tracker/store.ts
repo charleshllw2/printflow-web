@@ -73,3 +73,8 @@ export async function changeJob(job: Job, stage: number, trackingEnabled = job.t
   else tx.delete(viewRef);
  });
 }
+
+export type WebsiteQuote = {id:string;reference:string;kind:'quote';name:string;email:string;phone:string;organization:string;service:string;design:string;quantity:string;size:string;variant:string;purpose:string;locations:string;artworkStatus:string;dateNeeded:string;delivery:string;notes:string;artworkReference:string;createdAt:string};
+export function watchWebsiteQuotes(next:(rows:WebsiteQuote[])=>void,error:(e:Error)=>void) {
+ return onSnapshot(query(collection(db,'trackerWebsiteIntake'),where('kind','==','quote')),snapshot=>next(snapshot.docs.map(d=>({...d.data(),id:d.id} as WebsiteQuote)).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))),error);
+}

@@ -1,7 +1,7 @@
 import { Helmet } from "react-helmet-async";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
-import Home from "./pages/Home";
+
 import FileGuidelines from "./pages/FileGuidelines";
 const OrderDesk = lazy(() => import("./pages/OrderDesk"));
 const OrderTracker = lazy(() => import("./pages/OrderTracker"));
@@ -21,9 +21,9 @@ import NoMinimumShirts from "./pages/Services/NoMinimumShirts";
 import CustomApparel from "./pages/Services/CustomApparel";
 
 import Services from "./pages/Services";
-const Shop = lazy(() => import("./pages/Shop"));
-import ShopCatalog from "./pages/ShopPage";
-import ShopProductPage from "./pages/ShopProductPage";
+
+
+
 import Quote from "./pages/Quote";
 import FAQ from "./pages/FAQ";
 import About from "./pages/About";
@@ -105,6 +105,10 @@ function PrintFlowNewsletterPopup() {
   );
 }
 
+function LaunchRedirect({ to }: {to: string}) {
+  useEffect(() => { window.location.replace(to); }, [to]);
+  return <a href={to}>Continue to PrintFlow Studio</a>;
+}
 export function AppRoutes() {
   const { pathname } = useLocation();
   return (
@@ -113,7 +117,7 @@ export function AppRoutes() {
       {["/", "/shop", "/dtf-transfers"].includes(pathname) && <PrintFlowNewsletterPopup />}
       <Suspense fallback={<div role="status" style={{ padding: "120px 24px" }}>Loading…</div>}>
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<LaunchRedirect to="/2027/home" />} />
           <Route path="/about" element={<About />} />
           <Route path="/file-guidelines" element={<FileGuidelines />} />
           <Route path="/blog" element={<Blog />} />
@@ -151,9 +155,10 @@ export function AppRoutes() {
           <Route path="/artwork-policy" element={<ArtworkPolicy />} />
 
           {/* Shop Routes */}
-          <Route path="/shop" element={<ShopCatalog />} />
-          <Route path="/shop/:slug" element={<ShopProductPage />} />
-          <Route path="/dtf-transfers" element={<Shop />} />
+          <Route path="/2027/collections" element={<LaunchRedirect to="/2027/collections.html" />} />
+          <Route path="/shop" element={<LaunchRedirect to="/2027/collections" />} />
+          <Route path="/shop/:slug" element={<LaunchRedirect to="/2027/collections" />} />
+          <Route path="/dtf-transfers" element={<LaunchRedirect to="/2027/collections" />} />
 
           {/* Catch-all 404 */}
           <Route path="*" element={<NotFound />} />

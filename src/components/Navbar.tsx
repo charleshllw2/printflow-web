@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { SHOP_PRODUCTS } from '../data/shopProducts';
 import { products as DTF_PRODUCTS } from '../data/products';
 import { BLOG_POSTS } from '../data/blogPosts';
@@ -7,8 +7,8 @@ import { BUSINESS_INFO } from '../data/businessSettings';
 import '../styles/Navbar.css';
 
 const PRIMARY_NAV_ITEMS = [
-    { label: 'Shop', to: '/shop' },
-    { label: 'DTF Transfers', to: '/dtf-transfers' },
+    { label: 'Collections', to: '/2027/collections' },
+    { label: 'Custom DTF', to: '/dtf-transfers-chattanooga' },
     { label: 'Custom Orders', to: '/services' },
     { label: 'About', to: '/about' },
     { label: 'Contact', to: '/about#contact' },
@@ -88,7 +88,6 @@ function StoreAnnouncement() {
 
 export default function Navbar() {
     const location = useLocation();
-    const navigate = useNavigate();
 
     const mobileDialogRef = useRef<HTMLDialogElement>(null);
     const searchDialogRef = useRef<HTMLDialogElement>(null);
@@ -144,19 +143,19 @@ export default function Navbar() {
         if (!normalizedQuery) {
             return {
                 apparel: [],
-                transfers: DTF_PRODUCTS.slice(0, 2),
+                transfers: DTF_PRODUCTS.slice(0, 0),
                 guides: BLOG_POSTS.slice(0, 2),
             };
         }
 
-        const apparel = SHOP_PRODUCTS.filter((item) =>
+        const apparel = SHOP_PRODUCTS.slice(0, 0).filter((item) =>
             [item.name, item.category, item.description, item.garmentLabel]
                 .join(' ')
                 .toLowerCase()
                 .includes(normalizedQuery)
         ).slice(0, 6);
 
-        const transfers = DTF_PRODUCTS.filter((item) =>
+        const transfers = DTF_PRODUCTS.slice(0, 0).filter((item) =>
             [item.title, item.category, item.description || '']
                 .join(' ')
                 .toLowerCase()
@@ -178,9 +177,9 @@ export default function Navbar() {
         const trimmed = query.trim();
         setSearchOpen(false);
         if (trimmed) {
-            navigate(`/shop?q=${encodeURIComponent(trimmed)}`);
+            window.location.assign("/blog");
         } else {
-            navigate('/shop');
+            window.location.assign("/2027/collections");
         }
     };
 
@@ -352,12 +351,12 @@ export default function Navbar() {
                             type="search"
                             value={query}
                             onChange={(event) => setQuery(event.target.value)}
-                            placeholder="Search graphic tees, DTF transfers, or printing guides..."
+                            placeholder="Search printing guides..."
                             className="pf-input pf-search-form__input"
                             autoComplete="off"
                         />
                         <button type="submit" className="pf-button pf-button--primary">
-                            Search Shop
+                            Browse Printing Guides
                         </button>
                     </form>
 

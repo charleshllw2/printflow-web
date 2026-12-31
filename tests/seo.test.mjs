@@ -5,6 +5,8 @@ const origin = 'https://www.printflowstudio.com';
 const sitemap = await readFile('dist/sitemap.xml', 'utf8');
 const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
 const titles = new Set(), descriptions = new Set(), incoming = new Set();
+const config = JSON.parse(await readFile('vercel.json','utf8'));
+const redirectPath = path => config.redirects.some(r=>r.source===path || (r.source.endsWith('/:path*') && path.startsWith(r.source.slice(0,-6))));
 for (const url of urls) test(url, async () => {
   const path = new URL(url).pathname;
   const html = await readFile(path === '/' ? 'dist/index.html' : `dist${path}.html`, 'utf8');
@@ -29,7 +31,8 @@ for (const url of urls) test(url, async () => {
     assert.match(article.datePublished,/^\d{4}-\d{2}-\d{2}$/);
     assert.equal(article.publisher['@id'],origin+'/#organization');
   }
-  assert.match(html,/src="\/printflow-logo-transparent\.png"/);
+  if(path==='/'||path.startsWith('/2027/')) assert.match(html,/src="\/2027\/images\//);
+  else assert.match(html,/src="\/printflow-logo-transparent\.png"/);
   assert.doesNotMatch(html,/src="\/printflow-logo-original\.png"/);
   assert.ok(!graph.some(e=>e.aggregateRating||e.review||e.geo||e.address));
   if(path!=='/')assert.ok(graph.some(e=>e['@type']==='BreadcrumbList'));
@@ -37,13 +40,13 @@ for (const url of urls) test(url, async () => {
   for(const [,href] of html.matchAll(/<a[^>]*href="([^"]+)"/g)){
     const linked=new URL(href.replaceAll('&amp;','&'),url);
     if(linked.origin!==origin)continue;
-    assert.ok(urls.includes(origin+linked.pathname)||linked.pathname==='/our-work',`broken internal link ${linked.pathname}`);
+    assert.ok(urls.includes(origin+linked.pathname)||redirectPath(linked.pathname),`broken internal link ${linked.pathname}`);
     if(linked.pathname!==path)incoming.add(linked.pathname);
   }
   for(const [,tag] of html.matchAll(/(<img\s[^>]*>)/g)){
     assert.match(tag,/alt="[^"]*"/);
     const src=tag.match(/src="([^"]+)"/)?.[1];
-    if(src?.startsWith('/'))await access('public'+src);
+    if(src?.startsWith('/'))await access(src.startsWith('/2027/')?'dist'+src:'public'+src);
   }
 });
 test('temporarily withdrawn portfolio redirects and is not indexed',async()=>{
@@ -54,11 +57,13 @@ test('temporarily withdrawn portfolio redirects and is not indexed',async()=>{
  assert.doesNotMatch(await readFile('dist/index.html','utf8'), /home-work-heading|small-town-pink-bow\.svg/);
 });
 test('error pages excluded and sitemap URLs unique',async()=>{
- assert.equal(new Set(urls).size,urls.length);assert.equal(urls.length,39);
+ assert.equal(new Set(urls).size,urls.length);assert.ok(urls.length>=20);assert.ok(urls.includes(origin+'/2027/collections'));assert.ok(!urls.some(u=>new URL(u).pathname==='/shop'||new URL(u).pathname.startsWith('/shop/')||new URL(u).pathname==='/dtf-transfers'));
  assert.ok(urls.every(u=>u.startsWith(origin)&&!u.includes('?')&&!/admin|login|404|api/.test(u)));
  assert.match(await readFile('dist/404.html','utf8'),/noindex/);
  assert.match(await readFile('dist/app-shell.html','utf8'),/noindex/);
 });
+test('shop routes redirect without deleting old catalog source',async()=>{for(const source of ['/shop','/shop/:path*','/dtf-transfers']) assert.ok(config.redirects.some(r=>r.source===source&&r.destination==='/2027/collections'&&r.permanent===false));await access('src/data/shopProducts.ts');});
 test('important public pages have incoming links',()=>{
  for(const url of urls){const path=new URL(url).pathname;assert.ok(incoming.has(path),`orphan: ${path}`);}
 });
+

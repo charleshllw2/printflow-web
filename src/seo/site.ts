@@ -7,11 +7,11 @@ export const pageNames: Record<string, string> = {
   '/church-shirts-chattanooga': 'Church Shirts', '/team-shirts-chattanooga': 'Team Shirts',
   '/event-shirts-chattanooga': 'Event Shirts', '/custom-shirts-no-minimum-chattanooga': 'Single Custom Shirts',
   '/custom-apparel-chattanooga': 'Custom Apparel', '/faq': 'FAQ',
-  '/request-quote': 'Request a Quote', '/shop': 'Shop', '/dtf-transfers': 'Ready-to-Press Transfers',
+  '/request-quote': 'Request a Quote',
   '/file-guidelines': 'File Guidelines', '/blog': 'Printing Guides', '/privacy-policy': 'Privacy Policy',
   '/terms': 'Terms', '/shipping-pickup': 'Shipping & Pickup', '/returns': 'Returns', '/artwork-policy': 'Artwork Policy',
 };
-export const publicPaths = [...Object.keys(pageNames), ...SHOP_PRODUCTS.map(p => `/shop/${p.slug}`), ...BLOG_POSTS.map(p => `/blog/${p.id}`)];
+export const publicPaths = [...Object.keys(pageNames), ...BLOG_POSTS.map(p => `/blog/${p.id}`)];
 export const business = {
   '@type': 'Organization', '@id': `${SITE_URL}/#organization`,
   name: 'PrintFlow Studio', url: `${SITE_URL}/`, logo: { '@type': 'ImageObject', url: `${SITE_URL}/printflow-logo-original.png`, width: 895, height: 711 },
