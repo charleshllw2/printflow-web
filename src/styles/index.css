@@ -885,21 +885,21 @@ p {
 
 /* Customer tracking: private owner tools are intentionally unaffected. */
 .pf-tracker.pf-tracker--customer { color: #191919; max-width: 960px; padding: 36px 22px 80px; }
-.pf-tracker--customer .pf-tracker-brand img { width: 86px; height: 74px; margin-bottom: 26px; }
-.pf-tracker--customer h1 { font-size: clamp(2.25rem, 5vw, 3.5rem); font-weight: 700; letter-spacing: -.045em; }
-.pf-tracker--customer p { color: #484848; }
-.pf-tracker--customer a, .pf-tracker--customer .pf-eyebrow { color: #7334a5; }
-.pf-tracker--customer small { color: #626262; }
-.pf-tracker--customer .pf-tracker-card { background: #f7f6f4; border: 1px solid #dedbd8; border-radius: 0; }
-.pf-tracker--customer .pf-production-progress { background: #f7f6f4; border: 1px solid #dedbd8; border-radius: 0; }
-.pf-tracker--customer .pf-production-progress__header h2 { color: #191919; }
-.pf-tracker--customer .pf-production-progress__count, .pf-tracker--customer .pf-production-progress__current { color: #58277e !important; }
-.pf-tracker--customer .pf-production-progress__track { background: #e9e6e2; border-color: #d7d3cf; }
-.pf-tracker--customer .pf-production-progress__fill { background: #7334a5; }
-.pf-tracker--customer .pf-production-progress__stage { color: #626262; }
-.pf-tracker--customer .pf-production-progress__stage svg { background: #fff; border-color: #dedbd8; color: #626262; }
-.pf-tracker--customer .pf-production-progress__stage.is-done { color: #58277e; }
-.pf-tracker--customer .pf-production-progress__stage.is-done svg { background: #f2eaf7; border-color: #b99bcf; color: #7334a5; }
-.pf-tracker--customer .pf-production-progress__stage.is-current { color: #191919; }
-.pf-tracker--customer .pf-production-progress__stage.is-current svg { color:#fff; background:#7334a5; border-color:#7334a5; box-shadow:none; }
-@media (max-width: 420px) { .pf-tracker--customer .pf-production-progress__stages { grid-template-columns: repeat(3,minmax(0,1fr)); row-gap: 15px; } }
+.pf-tracker.pf-tracker--customer .pf-tracker-brand img { width: 86px; height: 74px; margin-bottom: 26px; }
+.pf-tracker.pf-tracker--customer h1 { font-size: clamp(2.25rem, 5vw, 3.5rem); font-weight: 700; letter-spacing: -.045em; }
+.pf-tracker.pf-tracker--customer p { color: #484848; }
+.pf-tracker.pf-tracker--customer a, .pf-tracker.pf-tracker--customer .pf-eyebrow { color: #7334a5; }
+.pf-tracker.pf-tracker--customer small { color: #626262; }
+.pf-tracker.pf-tracker--customer .pf-tracker-card { background: #f7f6f4; border: 1px solid #dedbd8; border-radius: 0; }
+.pf-tracker.pf-tracker--customer .pf-production-progress { background: #f7f6f4; border: 1px solid #dedbd8; border-radius: 0; }
+.pf-tracker.pf-tracker--customer .pf-production-progress__header h2 { color: #191919; }
+.pf-tracker.pf-tracker--customer .pf-production-progress__count, .pf-tracker.pf-tracker--customer .pf-production-progress__current { color: #58277e !important; }
+.pf-tracker.pf-tracker--customer .pf-production-progress__track { background: #e9e6e2; border-color: #d7d3cf; }
+.pf-tracker.pf-tracker--customer .pf-production-progress__fill { background: #7334a5; }
+.pf-tracker.pf-tracker--customer .pf-production-progress__stage { color: #626262; }
+.pf-tracker.pf-tracker--customer .pf-production-progress__stage svg { background: #fff; border-color: #dedbd8; color: #626262; }
+.pf-tracker.pf-tracker--customer .pf-production-progress__stage.is-done { color: #58277e; }
+.pf-tracker.pf-tracker--customer .pf-production-progress__stage.is-done svg { background: #f2eaf7; border-color: #b99bcf; color: #7334a5; }
+.pf-tracker.pf-tracker--customer .pf-production-progress__stage.is-current { color: #191919; }
+.pf-tracker.pf-tracker--customer .pf-production-progress__stage.is-current svg { color:#fff; background:#7334a5; border-color:#7334a5; box-shadow:none; }
+@media (max-width: 420px) { .pf-tracker.pf-tracker--customer .pf-production-progress__stages { grid-template-columns: repeat(3,minmax(0,1fr)); row-gap: 15px; } }
