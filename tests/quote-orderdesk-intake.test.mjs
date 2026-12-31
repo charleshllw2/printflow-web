@@ -1,11 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {generateKeyPairSync,randomUUID} from 'node:crypto';
+import {randomUUID} from 'node:crypto';
 import handler from '../api/submit-inquiry.js';
 import {quoteDocumentId} from '../server/website-quote-intake.js';
 
 test('quote handler: staging sends nothing; production preserves email success even if private intake is unavailable', async () => {
- const {privateKey}=generateKeyPairSync('rsa',{modulusLength:2048,privateKeyEncoding:{type:'pkcs8',format:'pem'},publicKeyEncoding:{type:'spki',format:'pem'}});
  const originalEnv={...process.env},originalFetch=global.fetch;
  const input={kind:'quote',requestId:randomUUID(),contactName:'TEST Quote Intake',contactEmail:'qa@example.test',quantity:'10–24 items',purpose:'Business / Crew',locations:'Front',artworkStatus:'Design ready',dateNeeded:'2027-02-15',deliveryMethod:'Chattanooga-area pickup (by arrangement)',initialService:'custom-apparel',preselectedDesignName:'Before Words',notes:'TEST ONLY – do not fulfill'};
  const records=new Map(),calls=[];let denyWrite=false;
@@ -13,7 +12,7 @@ test('quote handler: staging sends nothing; production preserves email success e
  global.fetch=async(url,opts)=>{
   calls.push(String(url));
   if(url==='https://api.resend.com/emails')return json({id:'mock-email-id'});
-  if(url==='https://oauth2.googleapis.com/token')return json({access_token:'mock-only'});
+  if(url.startsWith('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='))return json({idToken:'mock-only',localId:'GldjPodpdac2yjfz6UDPAe3L95j1'});
   if(String(url).startsWith('https://firestore.googleapis.com/v1/')&&opts.method==='PATCH'){
    if(denyWrite)return json({error:{status:'PERMISSION_DENIED'}},403);
    assert.match(String(url),/trackerWebsiteIntake\/[a-f0-9]{20}\?currentDocument.exists=false$/);
@@ -25,7 +24,7 @@ test('quote handler: staging sends nothing; production preserves email success e
  };
  let sequence=0;
  async function run(env,body=input){
-  process.env={...originalEnv,...env,RESEND_API_KEY:'fake-test-key',PRINTFLOW_INTAKE_SERVICE_ACCOUNT_JSON:JSON.stringify({project_id:'printflow-studio-e4a98',client_email:'fake@example.test',private_key:privateKey})};
+  process.env={...originalEnv,...env,RESEND_API_KEY:'fake-test-key',PRINTFLOW_QUOTE_WRITER_JSON:JSON.stringify({email:'fake@example.test',password:'test-only'})};
   const req={method:'POST',body,headers:{origin:'https://www.printflowstudio.com','content-type':'application/json','x-real-ip':'fixture-'+(++sequence)}};
   const res={setHeader(){},status(code){this.code=code;return this;},json(value){this.body=value;return this;}};
   await handler(req,res);return res;
@@ -50,6 +49,6 @@ test('quote handler: staging sends nothing; production preserves email success e
   const denied=await run(env,{...input,requestId:randomUUID()});
   assert.equal(denied.code,200);assert.equal(denied.body.success,true);
   assert.equal(records.size,3);
-  assert.ok(calls.every(url=>url.includes('resend.com/emails')||url.includes('oauth2.googleapis.com/token')||url.includes('firestore.googleapis.com')));
+  assert.ok(calls.every(url=>url.includes('resend.com/emails')||url.includes('identitytoolkit.googleapis.com/v1/accounts:signInWithPassword')||url.includes('firestore.googleapis.com')));
  }finally{process.env=originalEnv;global.fetch=originalFetch;}
 });
