@@ -41,6 +41,12 @@ export default function Footer() {
                         <a href={BUSINESS_INFO.phoneHref} className="pf-footer__contact-meta">
                             {BUSINESS_INFO.phone}
                         </a>
+                        <p className="pf-footer__contact-meta">
+                            <strong>Business hours (ET)</strong><br />
+                            Monday–Friday: 9 AM–5 PM<br />
+                            Saturday: 9 AM–12 PM<br />
+                            Sunday: Closed
+                        </p>
                         <Link to="/about#contact" className="pf-footer__contact-cta">
                             Contact PrintFlow Studio →
                         </Link>
