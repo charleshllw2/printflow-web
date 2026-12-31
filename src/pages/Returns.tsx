@@ -8,7 +8,7 @@ export default function Returns() {
         <Layout>
             <SEO
                 title="Returns, Refunds & Custom Orders Policy | PrintFlow Studio"
-                description="Read PrintFlow Studio's return, replacement, and order approval policies for custom printed shirts, ready-made shop apparel, and DTF transfers."
+                description="Read PrintFlow Studio's return, replacement, and order approval policies for custom printed shirts, original collection apparel, and DTF transfers."
                 canonicalUrl="https://www.printflowstudio.com/returns"
             />
             <div className="container section" style={{ paddingTop: "110px", maxWidth: "850px", margin: "0 auto" }}>
@@ -26,10 +26,10 @@ export default function Returns() {
                     </p>
 
                     <h2 style={{ color: "var(--text-primary)", fontSize: "1.4rem", marginTop: "35px", marginBottom: "12px" }}>
-                        2. Ready-Made Shop Tees &amp; Ready-to-Press DTF Transfers
+                        2. Collection Apparel &amp; Ready-to-Press DTF Transfers
                     </h2>
                     <p style={{ marginBottom: "20px" }}>
-                        Apparel in our <Link to="/shop" style={{ color: "var(--accent-color)" }}>Ready-Made Shop</Link> and films in our <Link to="/dtf-transfers" style={{ color: "var(--accent-color)" }}>Ready-to-Press DTF Transfers</Link> catalog are also produced to order rather than pulled from pre-printed clearance stock. Please review sizing information before ordering, and note that ready-to-press DTF transfers require a commercial heat press—transfers or customer-supplied blanks damaged by household irons or improper heat-press settings are not eligible for refund.
+                        Apparel inspired by our <Link to="/2027/collections" style={{ color: "var(--accent-color)" }}>Collections</Link> and <Link to="/dtf-transfers-chattanooga" style={{ color: "var(--accent-color)" }}>ready-to-press DTF transfers</Link> are produced to order. Start with a <Link to="/request-quote" style={{ color: "var(--accent-color)" }}>quote request</Link> so we can confirm your specifications. Please review sizing information before ordering, and note that ready-to-press DTF transfers require a commercial heat press—transfers or customer-supplied blanks damaged by household irons or improper heat-press settings are not eligible for refund.
                     </p>
 
                     <h2 style={{ color: "var(--text-primary)", fontSize: "1.4rem", marginTop: "35px", marginBottom: "12px" }}>

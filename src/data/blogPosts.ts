@@ -63,9 +63,9 @@ export const BLOG_POSTS: BlogPostItem[] = [
         imageAlt: "Pullover hoodie illustrating balanced center-chest graphic sizing above the kangaroo pocket",
         author: "Charles Holloway",
         ctaTitle: "Need Help Sizing Your Design?",
-        ctaText: "Order ready-to-press DTF transfers in 5 preset widths, or request finished custom shirts and let us recommend balanced dimensions on your digital proof.",
-        ctaLink: "/dtf-transfers",
-        ctaButtonLabel: "Browse Transfer Sizes",
+        ctaText: "Request ready-to-press DTF transfers or finished custom shirts and let us recommend balanced dimensions on your digital proof.",
+        ctaLink: "/request-quote?service=dtf-transfers",
+        ctaButtonLabel: "Request a Transfer Quote",
         secondaryCtaLink: "/request-quote",
         secondaryCtaLabel: "Get a Custom Shirt Quote"
     },
@@ -82,9 +82,9 @@ export const BLOG_POSTS: BlogPostItem[] = [
         imageAlt: "Flat-lay custom black t-shirt with detailed DTF graphic showing crisp ink coverage",
         author: "Charles Holloway",
         ctaTitle: "Have Questions About Custom Shirts or Pressing Transfers?",
-        ctaText: "Browse our ready-made original shirt shop or reach out for custom printed shirts and ready-to-press DTF transfers.",
-        ctaLink: "/shop",
-        ctaButtonLabel: "Browse Ready-Made Shirts",
+        ctaText: "Explore original apparel designs in our Collections or request a quote for custom shirts and ready-to-press DTF transfers.",
+        ctaLink: "/2027/collections",
+        ctaButtonLabel: "Explore Collections",
         secondaryCtaLink: "/request-quote",
         secondaryCtaLabel: "Start a Custom Quote"
     },
@@ -180,8 +180,8 @@ export const BLOG_POSTS: BlogPostItem[] = [
         ctaText: "Review our complete artwork and file guidelines before uploading your design for custom transfers or shirts.",
         ctaLink: "/file-guidelines",
         ctaButtonLabel: "Read File Guidelines",
-        secondaryCtaLink: "/dtf-transfers",
-        secondaryCtaLabel: "Browse Ready-to-Press Transfers"
+        secondaryCtaLink: "/request-quote?service=dtf-transfers",
+        secondaryCtaLabel: "Request a Transfer Quote"
     },
     {
         id: "starting-apparel-business",

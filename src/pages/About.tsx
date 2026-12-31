@@ -76,7 +76,7 @@ export default function About() {
               <div className="faq-item">
                 <h3>Ready-to-Press DTF Transfers &amp; Original Designs</h3>
                 <p>
-                  For creators, small apparel brands, and heat-press owners, we supply commercial-grade <Link to="/dtf-transfers-chattanooga">custom DTF transfers</Link> and <Link to="/dtf-transfers">premade transfer designs</Link> (from 4-inch pocket prints to oversized graphics) as well as original tees in our <Link to="/shop">online design shop</Link>.
+                  For creators, small apparel brands, and heat-press owners, we supply commercial-grade <Link to="/dtf-transfers-chattanooga">custom DTF transfers</Link> (from 4-inch pocket prints to oversized graphics) as well as original apparel designs in our <Link to="/2027/collections">Collections</Link>. <Link to="/request-quote">Request a Quote</Link> for the design and garment you want.
                 </p>
               </div>
             </div>
@@ -150,7 +150,7 @@ export default function About() {
             </p>
             <div style={{ display: "flex", gap: "15px", justifyContent: "center", flexWrap: "wrap" }}>
               <Link to="/request-quote" className="btn btn-primary">Start My Quote</Link>
-              <Link to="/shop" className="btn btn-outline">Browse the Shop</Link>
+              <Link to="/2027/collections" className="btn btn-outline">Explore Collections</Link>
             </div>
           </div>
         </section>

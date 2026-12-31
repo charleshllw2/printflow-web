@@ -6,7 +6,8 @@ const sitemap = await readFile('dist/sitemap.xml', 'utf8');
 const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
 const titles = new Set(), descriptions = new Set(), incoming = new Set();
 const config = JSON.parse(await readFile('vercel.json','utf8'));
-const redirectPath = path => config.redirects.some(r=>r.source===path || (r.source.endsWith('/:path*') && path.startsWith(r.source.slice(0,-6))));
+const shopPageSource = '/shop/:path([^./]+)+';
+const redirectPath = path => config.redirects.some(r=>r.source===path || (r.source===shopPageSource && /^\/shop(?:\/[^./]+)+$/.test(path)) || (r.source.endsWith('/:path*') && path.startsWith(r.source.slice(0,-6))));
 for (const url of urls) test(url, async () => {
   const path = new URL(url).pathname;
   const html = await readFile(path === '/' ? 'dist/index.html' : `dist${path}.html`, 'utf8');
@@ -62,7 +63,7 @@ test('error pages excluded and sitemap URLs unique',async()=>{
  assert.match(await readFile('dist/404.html','utf8'),/noindex/);
  assert.match(await readFile('dist/app-shell.html','utf8'),/noindex/);
 });
-test('shop routes redirect without deleting old catalog source',async()=>{for(const source of ['/shop','/shop/:path*','/dtf-transfers']) assert.ok(config.redirects.some(r=>r.source===source&&r.destination==='/2027/collections'&&r.permanent===false));await access('src/data/shopProducts.ts');});
+test('shop routes redirect without deleting old catalog source',async()=>{for(const source of ['/shop',shopPageSource,'/dtf-transfers']) assert.ok(config.redirects.some(r=>r.source===source&&r.destination==='/2027/collections'&&r.permanent===false));await access('src/data/shopProducts.ts');});
 test('important public pages have incoming links',()=>{
  for(const url of urls){const path=new URL(url).pathname;assert.ok(incoming.has(path),`orphan: ${path}`);}
 });

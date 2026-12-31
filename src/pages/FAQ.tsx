@@ -44,9 +44,9 @@ export default function FAQ() {
         },
         {
             category: "Pricing, Minimums & Ordering",
-            question: "What is the difference between your Ready-Made Shop, Ready-to-Press Transfers, and Custom Shirt Quotes?",
-            answer: `Our Ready-Made Shop (/shop) offers PrintFlow Studio's original graphic tees ($${PRICING_OFFERS.shopStandardTeePrice.toFixed(2)}) for direct online purchase. Our Ready-to-Press DTF Transfers (/dtf-transfers) are heat-press transfer films only (no garment included) for customers with a commercial heat press. Our Custom Quote page (/request-quote) is for printing your own logo or design onto shirts, hoodies, or custom transfer sheets.`,
-            relatedLink: { label: "How Custom Shirt Orders Work", to: "/blog/how-custom-shirt-orders-work" }
+            question: "How do I order a Collections design, ready-to-press transfer, or custom shirt?",
+            answer: "Browse Collections for original PrintFlow Studio designs, or choose your own artwork. To order a collection design, custom shirt, hoodie, or ready-to-press DTF transfer, start with Request a Quote. We confirm your specifications and pricing before production. Transfers are heat-press films only, with no garment included. All orders start with a quote.",
+            relatedLink: { label: "Request a Quote", to: "/request-quote" }
         },
         {
             category: "Pricing, Minimums & Ordering",

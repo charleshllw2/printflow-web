@@ -101,9 +101,14 @@ export default async function handler(request, response) {
     const result = await upstream.json().catch(() => null);
     if (!upstream.ok || !result?.id) { console.error('Inquiry delivery rejected', upstream.status); return response.status(502).json({ error: 'Your message could not be sent. Your details are still filled in; please try again or email hello@printflowstudio.com.' }); }
     if (clean.kind === 'quote') {
-      const saved = await saveWebsiteQuote(quoteEntry(clean, attachment));
-      if (process.env.VERCEL_ENV === 'production' && !saved)
-        return response.status(502).json({ error: 'Your quote could not be saved. Please try again or email hello@printflowstudio.com.' });
+      // Email delivery succeeded. Never ask a customer to resubmit an already-delivered quote.
+      try {
+        const saved = await saveWebsiteQuote(quoteEntry(clean, attachment));
+        if (!saved) console.error('Order Desk quote intake not saved after email delivery', { reference: clean.requestId });
+      } catch {
+        // Log only the opaque request reference, not customer data or credentials.
+        console.error('Order Desk quote intake failed after email delivery', { reference: clean.requestId });
+      }
     }
     return response.status(200).json({ success: true, reference: clean.requestId });
   } catch {

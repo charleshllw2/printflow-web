@@ -7,7 +7,7 @@ import "../styles/Blog.css";
 
 /**
  * Reserved editorial ad slot strictly for informational guide pages (/blog/:id).
- * Never rendered on shop, checkout, quote, or policy pages, and completely hidden
+ * Never rendered on collection, quote, or policy pages, and completely hidden
  * while `PRIVACY_AND_ADS_SETTINGS.adsenseApprovedAndActive` is false.
  */
 function EditorialGuideAdSlot() {
@@ -44,10 +44,10 @@ function renderArticleBody(id: string) {
                             <strong>Custom Printed Shirts &amp; Apparel (<Link to="/request-quote">Request a Quote</Link>):</strong> Best when you want finished garments—such as short-sleeve tees, long-sleeve shirts, polos, or hoodies—printed with your own logo, event design, or custom text. Single custom standard tees start at <strong>${PRICING_OFFERS.customShirtStartingPrice.toFixed(2)}</strong> with no minimum order requirement, and our <Link to="/business-shirts-chattanooga">{PRICING_OFFERS.businessStarterPackQty}-Shirt Business Starter Pack</Link> starts at <strong>${PRICING_OFFERS.businessStarterPackStartingPrice}</strong>.
                         </li>
                         <li>
-                            <strong>Ready-to-Press DTF Transfers (<Link to="/dtf-transfers">Premade</Link> or <Link to="/dtf-transfers-chattanooga">Custom Transfers</Link>):</strong> Best if you already own a commercial heat press and want vibrant, cured transfer films shipped to you or prepared for Chattanooga pickup—without blank garments included.
+                            <strong>Ready-to-Press DTF Transfers (<Link to="/request-quote?service=dtf-transfers">Request a Transfer Quote</Link>):</strong> Best if you already own a commercial heat press and want vibrant, cured transfer films shipped to you or prepared for Chattanooga pickup—without blank garments included.
                         </li>
                         <li>
-                            <strong>Ready-Made PrintFlow Shop Tees (<Link to="/shop">Shop Designs</Link>):</strong> Best when you want to purchase one of PrintFlow Studio's original Chattanooga, humor, faith, or seasonal shirt designs directly online at <strong>${PRICING_OFFERS.shopStandardTeePrice.toFixed(2)}</strong>.
+                            <strong>Original PrintFlow Collections (<Link to="/2027/collections">Explore Collections</Link>):</strong> Choose an original design, then <Link to="/request-quote">request a quote</Link> for your preferred garment, size and quantity. We confirm pricing before production.
                         </li>
                     </ul>
 
@@ -85,7 +85,7 @@ function renderArticleBody(id: string) {
 
                     <h2>Step 6: Chattanooga Pickup by Arrangement or Nationwide Shipping</h2>
                     <p>
-                        Because every custom project and shop shirt is made to order, turnaround depends on order size, blank garment availability, and how quickly proofs are approved—we never promise unrealistic same-day or next-day rushes that compromise print quality. Keep in mind that production time is separate from postal or carrier transit time.
+                        Because every custom project and collection design is made to order, turnaround depends on order size, blank garment availability, and how quickly proofs are approved—we never promise unrealistic same-day or next-day rushes that compromise print quality. Keep in mind that production time is separate from postal or carrier transit time.
                     </p>
                     <p>
                         When your order is complete, local customers in Chattanooga, Hixson, Hamilton County, and Cleveland can coordinate <strong>local pickup by arrangement</strong>, or we can ship your shirts or flat-packed DTF transfers anywhere in the United States. See our <Link to="/shipping-pickup">Shipping &amp; Local Pickup page</Link> for full details.
@@ -97,7 +97,7 @@ function renderArticleBody(id: string) {
             return (
                 <>
                     <p>
-                        One of the most common questions customers ask when ordering <Link to="/custom-t-shirts-chattanooga">custom t-shirts</Link> or <Link to="/dtf-transfers">ready-to-press DTF transfers</Link> is: <em>"How wide should my print be?"</em> A logo that looks balanced on your laptop screen can easily end up looking like a tiny postage stamp—or an overwhelming chest-to-hem billboard—once it is pressed onto a real shirt.
+                        One of the most common questions customers ask when ordering <Link to="/custom-t-shirts-chattanooga">custom t-shirts</Link> or <Link to="/request-quote?service=dtf-transfers">ready-to-press DTF transfers</Link> is: <em>"How wide should my print be?"</em> A logo that looks balanced on your laptop screen can easily end up looking like a tiny postage stamp—or an overwhelming chest-to-hem billboard—once it is pressed onto a real shirt.
                     </p>
                     <p>
                         Choosing the right print size comes down to three things: <strong>where the graphic sits on the garment</strong>, <strong>the shirt or hoodie size range</strong>, and <strong>the shape (aspect ratio) of your artwork</strong>. Use the practical reference measurements below before placing your next order.
@@ -105,7 +105,7 @@ function renderArticleBody(id: string) {
 
                     <h2>Standard Print Widths Used at PrintFlow Studio</h2>
                     <p>
-                        When you browse our <Link to="/dtf-transfers">ready-to-press DTF transfers</Link> or plan a custom shirt layout, these five width tiers cover almost every apparel placement:
+                        When you request a quote for <Link to="/request-quote?service=dtf-transfers">ready-to-press DTF transfers</Link> or plan a custom shirt layout, these five width tiers cover almost every apparel placement:
                     </p>
                     <ul className="post-list">
                         <li>
@@ -172,7 +172,7 @@ function renderArticleBody(id: string) {
                         Modern Direct-to-Film (DTF) prints are engineered to flex with your shirt fibers and keep their vibrant color wash after wash—without the brittle cracking common to cheap iron-on vinyl. However, just like high-end athletic wear or screen-printed merch, how you wash and dry a custom garment plays a huge role in how crisp the graphic looks a year or two down the road.
                     </p>
                     <p>
-                        Whether you purchased a ready-made tee from our <Link to="/shop">PrintFlow Studio Shop</Link>, ordered <Link to="/custom-t-shirts-chattanooga">custom shirts for your crew</Link>, or pressed your own garments using our <Link to="/dtf-transfers">ready-to-press DTF transfers</Link>, follow these straightforward care habits to maximize print life.
+                        Whether you ordered a design from our <Link to="/2027/collections">PrintFlow Studio Collections</Link>, ordered <Link to="/custom-t-shirts-chattanooga">custom shirts for your crew</Link>, or pressed your own garments using our <Link to="/request-quote?service=dtf-transfers">ready-to-press DTF transfers</Link>, follow these straightforward care habits to maximize print life.
                     </p>
 
                     <h2>1. Wait 24 Hours Before the First Wash (Freshly Pressed Transfers)</h2>
@@ -222,7 +222,7 @@ function renderArticleBody(id: string) {
 
                     <h2>Bonus Tip: Storing Unpressed Ready-to-Press DTF Transfers</h2>
                     <p>
-                        If you buy <Link to="/dtf-transfers">ready-to-press DTF transfers</Link> in advance to press onto blanks as needed, keep unpressed sheets flat in a sealed zip bag or storage folder in a cool, dry room away from direct sunlight and bathroom/laundry humidity. Moisture in the air can cause unpressed film or adhesive residue to absorb dampness, so pre-pressing your blank shirt for 5 seconds before applying the transfer is always a smart habit.
+                        If you buy <Link to="/request-quote?service=dtf-transfers">ready-to-press DTF transfers</Link> in advance to press onto blanks as needed, keep unpressed sheets flat in a sealed zip bag or storage folder in a cool, dry room away from direct sunlight and bathroom/laundry humidity. Moisture in the air can cause unpressed film or adhesive residue to absorb dampness, so pre-pressing your blank shirt for 5 seconds before applying the transfer is always a smart habit.
                     </p>
                 </>
             );
@@ -274,7 +274,7 @@ function renderArticleBody(id: string) {
 
                     <h2>4. Understand Standard Print Sizing and Placement</h2>
                     <p>
-                        Sizing your artwork to match the garment and placement keeps proportions balanced across different shirt sizes. When ordering <Link to="/dtf-transfers">ready-to-press DTF transfers</Link> or <Link to="/custom-t-shirts-chattanooga">custom printed shirts</Link>, these common dimension ranges are a helpful starting point (see our full <Link to="/blog/choosing-the-right-shirt-print-size">Print Size Guide</Link> for more detail):
+                        Sizing your artwork to match the garment and placement keeps proportions balanced across different shirt sizes. When ordering <Link to="/request-quote?service=dtf-transfers">ready-to-press DTF transfers</Link> or <Link to="/custom-t-shirts-chattanooga">custom printed shirts</Link>, these common dimension ranges are a helpful starting point (see our full <Link to="/blog/choosing-the-right-shirt-print-size">Print Size Guide</Link> for more detail):
                     </p>
                     <ul className="post-list">
                         <li><strong>Left-Chest / Pocket Print:</strong> Approximately 3.5 to 4 inches wide—popular for <Link to="/business-shirts-chattanooga">business uniform shirts</Link> and staff polos.</li>
@@ -369,7 +369,7 @@ function renderArticleBody(id: string) {
                             <strong>When Screen Printing Often Makes Sense:</strong> You are ordering hundreds of identical shirts (for example, 250 to 1,000+ pieces) featuring a simple 1-color or 2-color design on standard cotton tees, and you don't plan to change the artwork across the batch. At high volumes with low color counts, screen printing's speed on an automatic press lowers the per-shirt cost.
                         </li>
                         <li>
-                            <strong>When DTF Printing Is the Better Fit:</strong> You need anywhere from 1 to 100+ shirts; your logo or artwork has multiple colors, gradients, or fine detail; you want to mix garment styles (like tees, long sleeves, and hoodies) or fabric blends; or you want to buy <Link to="/dtf-transfers">ready-to-press transfers</Link> to press onto garments yourself as orders come in.
+                            <strong>When DTF Printing Is the Better Fit:</strong> You need anywhere from 1 to 100+ shirts; your logo or artwork has multiple colors, gradients, or fine detail; you want to mix garment styles (like tees, long sleeves, and hoodies) or fabric blends; or you want to buy <Link to="/request-quote?service=dtf-transfers">ready-to-press transfers</Link> to press onto garments yourself as orders come in.
                         </li>
                     </ul>
 
@@ -524,7 +524,7 @@ function renderArticleBody(id: string) {
 
                     <h3>Choose Between Pressing Yourself or Full-Service Printing</h3>
                     <p>
-                        If you own a commercial heat press, ordering <Link to="/dtf-transfers">DTF transfers</Link> allows you to keep transfers on hand and press blank shirts or hoodies only as customers order specific sizes. If you prefer not to press garments yourself, you can order <Link to="/custom-apparel-chattanooga">finished custom apparel</Link> directly from PrintFlow Studio with no minimum order requirement on standard tees.
+                        If you own a commercial heat press, ordering <Link to="/request-quote?service=dtf-transfers">DTF transfers</Link> allows you to keep transfers on hand and press blank shirts or hoodies only as customers order specific sizes. If you prefer not to press garments yourself, you can order <Link to="/custom-apparel-chattanooga">finished custom apparel</Link> directly from PrintFlow Studio with no minimum order requirement on standard tees.
                     </p>
 
                     <h3>Plan Your Sizing and Presentation</h3>

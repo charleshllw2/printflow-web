@@ -17,7 +17,7 @@
       "permanent": false
     },
     {
-      "source": "/shop/:path*",
+      "source": "/shop/:path([^./]+)+",
       "destination": "/2027/collections",
       "permanent": false
     },
