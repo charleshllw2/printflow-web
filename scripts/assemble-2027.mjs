@@ -27,6 +27,7 @@ const photos={
 };
 const organization={'@type':'Organization','@id':origin+'/#organization',name:'PrintFlow Studio',url:origin+'/',logo:{'@type':'ImageObject',url:logo},description:'Custom T-shirts, group apparel and ready-to-press DTF transfers in Chattanooga, Tennessee, with local pickup by arrangement and nationwide shipping.',telephone:'+14235583692',email:'hello@printflowstudio.com',areaServed:{'@type':'City',name:'Chattanooga',containedInPlace:{'@type':'State',name:'Tennessee'}}};
 const website={'@type':'WebSite','@id':origin+'/#website',name:'PrintFlow Studio',url:origin+'/',publisher:{'@id':organization['@id']}};
+const businessHours = '<div aria-label="Business hours" style="margin-top:10px;line-height:1.6"><strong>Business hours:</strong> Monday–Friday: 9 AM–5 PM · Saturday: 9 AM–12 PM · Sunday: Closed (Eastern Time)</div>';
 const footerLinks='<nav aria-label="Printing services and guides" style="display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:14px;font-size:13px;line-height:1.6"><a style="color:inherit;text-decoration:underline" href="/custom-t-shirts-chattanooga">Custom T-shirts</a><a style="color:inherit;text-decoration:underline" href="/custom-shirts-no-minimum-chattanooga">No-minimum shirts</a><a style="color:inherit;text-decoration:underline" href="/business-shirts-chattanooga">Business apparel</a><a style="color:inherit;text-decoration:underline" href="/church-shirts-chattanooga">Church shirts</a><a style="color:inherit;text-decoration:underline" href="/dtf-transfers-chattanooga">DTF printing services</a><a style="color:inherit;text-decoration:underline" href="/blog">Printing guides</a><a style="color:inherit;text-decoration:underline" href="/faq">FAQ</a></nav>';
 
 await mkdir('dist/2027',{recursive:true});
@@ -47,7 +48,8 @@ for(const [file,route] of Object.entries(routes)){
  if(['custom-apparel','custom-dtf'].includes(route))graph.push({'@type':'Service','@id':url+'#service',name:route==='custom-apparel'?'Custom apparel printing':'Ready-to-press DTF transfers',description:descriptions[route],url,provider:{'@id':organization['@id']},areaServed:organization.areaServed});
  const social='<meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(descriptions[route])+'"><meta property="og:type" content="website"><meta property="og:url" content="'+url+'"><meta property="og:site_name" content="PrintFlow Studio"><meta property="og:image" content="'+photos[route]+'"><meta name="twitter:card" content="summary_large_image">';
  const schema='<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c')+'</script>';
- if(route!=='quote-information')h=h.replace(/(<div class="footer"[^>]*>[\s\S]*?)(<\/div>)/,(_m,start,end)=>start+footerLinks+end);
+ if(route!=='quote-information')h=h.replace(/(<div class="footer"[^>]*>[\s\S]*?)(<\/div>)/,(_m,start,end)=>start+businessHours+footerLinks+end);
+ if(route==='contact')h=h.replace('<strong>SERVICE AREA</strong>','<strong>BUSINESS HOURS (ET)</strong><p>Monday–Friday: 9 AM–5 PM<br>Saturday: 9 AM–12 PM<br>Sunday: Closed</p><strong>SERVICE AREA</strong>');
  h=h.replace('</head>','<meta name="description" content="'+esc(descriptions[route])+'"><link rel="canonical" href="'+url+'">'+robots+social+schema+(indexable?verification+analytics:'')+'</head>');
  await writeFile('dist/2027/'+route+'.html',h);
  if(file==='index.html') await writeFile('dist/index.html',h);
