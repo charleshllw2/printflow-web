@@ -903,3 +903,9 @@ p {
 .pf-tracker.pf-tracker--customer .pf-production-progress__stage.is-current { color: #191919; }
 .pf-tracker.pf-tracker--customer .pf-production-progress__stage.is-current svg { color:#fff; background:#7334a5; border-color:#7334a5; box-shadow:none; }
 @media (max-width: 420px) { .pf-tracker.pf-tracker--customer .pf-production-progress__stages { grid-template-columns: repeat(3,minmax(0,1fr)); row-gap: 15px; } }
+
+/* Legacy services directory shares the same light customer surfaces. */
+.layout .services-grid-section { background: #fff; }
+.layout .service-card { background: #f7f6f4; border: 1px solid #dedbd8; border-radius: 0; }
+.layout .service-card h3 { color: #191919; }
+.layout .service-card:hover { background: #f2eaf7; border-color: #7334a5; }
