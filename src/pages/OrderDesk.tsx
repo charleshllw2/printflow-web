@@ -385,13 +385,13 @@ function WebsiteQuoteInbox() {
  const [quotes,setQuotes]=useState<WebsiteQuote[]|null>(null);
  const [error,setError]=useState(false);
  useEffect(()=>watchWebsiteQuotes(rows=>{setQuotes(rows);setError(false);},()=>setError(true)),[]);
- return <section className="pf-tracker-card" aria-label="Website quote requests">
-  <h2>Website quote requests</h2><p>New requests appear here automatically once the private intake connection is enabled. Review and confirm the quote before creating an order. These are not paid orders.</p>
-  {error?<p role="alert">Quote inbox is not connected or permissions are not yet configured.</p>:!quotes?<p role="status">Loading quote requests…</p>:!quotes.length?<p>No website quote requests yet.</p>:quotes.map(q=><details key={q.id} className="pf-tracker-card"><summary>{q.name} — {q.design||q.service} — {new Date(q.createdAt).toLocaleString()}</summary>
+ return <section className="pf-tracker-card" aria-label="Website inquiries">
+  <h2>Website inquiries</h2><p>Quotes, general inquiries and artwork requests appear here automatically once private intake is enabled. Review and confirm each potential order before creating a job. These are not paid orders.</p>
+  {error?<p role="alert">Website inquiry inbox is not connected or permissions are not yet configured.</p>:!quotes?<p role="status">Loading website inquiries…</p>:!quotes.length?<p>No website inquiries yet.</p>:quotes.map(q=><details key={q.id} className="pf-tracker-card"><summary>{q.name} — {q.kind==='contact'?'General inquiry':q.kind==='artwork'?'Artwork request':'Quote'} — {q.design||q.service} — {new Date(q.createdAt).toLocaleString()}</summary>
    <p>Reference: {q.reference}</p><p>Email: <a href={'mailto:'+q.email}>{q.email}</a>{q.phone?' · '+q.phone:''}</p>
-   {q.organization&&<p>Organization: {q.organization}</p>}<p>Service: {q.service} · Quantity: {q.quantity}</p>
+   {q.organization&&<p>Organization: {q.organization}</p>}<p>Service: {q.service}{q.quantity?' · Quantity: '+q.quantity:''}</p>
    {q.design&&<p>Design: {q.design}</p>}{q.size&&<p>Size: {q.size}</p>}{q.variant&&<p>Variant: {q.variant}</p>}
-   <p>Purpose: {q.purpose} · Placement: {q.locations} · Artwork: {q.artworkStatus}</p><p>Requested date: {q.dateNeeded} · Delivery: {q.delivery}</p>
+   {(q.purpose||q.locations||q.artworkStatus)&&<p>Purpose: {q.purpose} · Placement: {q.locations} · Artwork: {q.artworkStatus}</p>}{(q.dateNeeded||q.delivery)&&<p>Requested date: {q.dateNeeded} · Delivery: {q.delivery}</p>}
    {q.notes&&<p style={{whiteSpace:'pre-wrap'}}>Details: {q.notes}</p>}{q.artworkReference&&<p>Artwork: {q.artworkReference}</p>}
   </details>)}
  </section>;
@@ -425,7 +425,7 @@ export default function OrderDesk() {
   {message&&<div role="status" className="pf-tracker-alert">{message}</div>}
   {checking?<p role="status">Checking sign-in…</p>:!user?<section className="pf-tracker-card"><h2>Sign in to your order desk</h2><p>Owner access only. Use charleshllw2@gmail.com.</p><button disabled={busy} onClick={()=>void login()}>Continue with Google</button><details><summary>Use existing website email and password</summary><form onSubmit={login}><label>Email<input name="email" type="email" autoComplete="username" defaultValue="charleshllw2@gmail.com" required/></label><label>Password<input name="password" type="password" autoComplete="current-password" required/></label><button disabled={busy}>Sign in</button></form></details></section>:user.uid!==OWNER_UID?<section className="pf-tracker-card"><h2>Owner account required</h2><p>This account cannot access customers or orders. Sign out and use the owner account.</p></section>:<>
    <nav className="pf-tracker-actions" aria-label="Order Desk views">
-    <button type="button" aria-pressed={view==='quotes'} className="stage-button" onClick={()=>setView('quotes')}>Website Quotes</button>
+    <button type="button" aria-pressed={view==='quotes'} className="stage-button" onClick={()=>setView('quotes')}>Website Inquiries</button>
     <button type="button" aria-pressed={view==='new'} className="stage-button" onClick={()=>setView('new')}>+ New Order</button>
     <button type="button" aria-pressed={view==='orders'} className="stage-button" onClick={()=>setView('orders')}>All Orders</button>
    </nav>

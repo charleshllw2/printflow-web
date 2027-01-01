@@ -68,3 +68,19 @@ test('bookkeeping data in private immutable notes is never in public tracking',a
  assert.ok(!JSON.stringify(publicView).includes('priceCents'));
  assert.ok(!Object.hasOwn(publicView,'notes'));
 });
+
+test('dedicated intake writer can create each inquiry kind, never read or overwrite, and no public writes',async()=>{
+ const writer=env.authenticatedContext('GldjPodpdac2yjfz6UDPAe3L95j1').firestore();
+ const reference='92c942be-a824-414f-b878-902d479d119b';
+ const base={reference,name:'QA',email:'sample@example.invalid',phone:'',organization:'',service:'Test',design:'',quantity:'',size:'',variant:'',purpose:'',locations:'',artworkStatus:'',dateNeeded:'',delivery:'',notes:'TEST',artworkReference:'',createdAt:'2027-01-01T00:00:00Z'};
+ for(const [i,kind] of ['quote','contact','artwork'].entries()){
+  const id=String(i+1).repeat(20);const data={...base,kind};
+  await assertSucceeds(setDoc(doc(writer,'trackerWebsiteIntake',id),data));
+  await assertSucceeds(getDoc(doc(owner,'trackerWebsiteIntake',id)));
+  await assertFails(getDoc(doc(writer,'trackerWebsiteIntake',id)));
+  await assertFails(getDoc(doc(guest,'trackerWebsiteIntake',id)));
+  await assertFails(setDoc(doc(writer,'trackerWebsiteIntake',id),data));
+  await assertFails(setDoc(doc(guest,'trackerWebsiteIntake','a'.repeat(20)),data));
+ }
+ await assertFails(setDoc(doc(writer,'trackerWebsiteIntake','b'.repeat(20)),{...base,kind:'paid-order'}));
+});

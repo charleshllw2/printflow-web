@@ -45,10 +45,21 @@ test('quote handler: staging sends nothing; production preserves email success e
    assert.equal((await run(env,{...input,requestId,deliveryMethod:label})).code,200);
    assert.equal(records.get(quoteDocumentId(requestId)).delivery.stringValue,label);
   }
+  for (const kind of ['contact','artwork']) {
+   const requestId=randomUUID();
+   const body={kind,requestId,contactName:'TEST Inquiry',contactEmail:'qa@example.test',notes:'TEST only',...(kind==='artwork'?{attachment:{name:'test.pdf',type:'application/pdf',content:Buffer.from('%PDF-1.4').toString('base64')}}:{})};
+   const response=await run(env,body);assert.equal(response.code,200);
+   const record=records.get(quoteDocumentId(requestId));assert.equal(record.kind.stringValue,kind);assert.equal(record.name.stringValue,body.contactName);
+   assert.equal(record.notes.stringValue,body.notes);
+   if(kind==='artwork')assert.match(record.artworkReference.stringValue,/test\.pdf/);
+   else assert.equal(record.service.stringValue,'General inquiry');
+   assert.equal((await run(env,body)).code,200);
+  }
+  assert.equal(records.size,5);
   denyWrite=true;
   const denied=await run(env,{...input,requestId:randomUUID()});
   assert.equal(denied.code,200);assert.equal(denied.body.success,true);
-  assert.equal(records.size,3);
+  assert.equal(records.size,5);
   assert.ok(calls.every(url=>url.includes('resend.com/emails')||url.includes('identitytoolkit.googleapis.com/v1/accounts:signInWithPassword')||url.includes('firestore.googleapis.com')));
  }finally{process.env=originalEnv;global.fetch=originalFetch;}
 });

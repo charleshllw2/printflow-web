@@ -97,15 +97,13 @@ export default async function handler(request, response) {
     });
     const result = await upstream.json().catch(() => null);
     if (!upstream.ok || !result?.id) { console.error('Inquiry delivery rejected', upstream.status); return response.status(502).json({ error: 'Your message could not be sent. Your details are still filled in; please try again or email hello@printflowstudio.com.' }); }
-    if (clean.kind === 'quote') {
-      // Email delivery succeeded. Never ask a customer to resubmit an already-delivered quote.
-      try {
-        const saved = await saveWebsiteQuote(quoteEntry(clean, attachment));
-        if (!saved) console.error('Order Desk quote intake not saved after email delivery', { reference: clean.requestId });
-      } catch {
-        // Log only the opaque request reference, not customer data or credentials.
-        console.error('Order Desk quote intake failed after email delivery', { reference: clean.requestId });
-      }
+    // Keep all website inquiries private and unconfirmed. Never ask a customer
+    // to resubmit an inquiry whose email has already been delivered.
+    try {
+      const saved = await saveWebsiteQuote(quoteEntry(clean, attachment));
+      if (!saved) console.error('Order Desk inquiry intake not saved after email delivery', { reference: clean.requestId });
+    } catch {
+      console.error('Order Desk inquiry intake failed after email delivery', { reference: clean.requestId });
     }
     return response.status(200).json({ success: true, reference: clean.requestId });
   } catch {

@@ -52,13 +52,13 @@ service cloud.firestore {
         && d.stage == job.stage && d.requestedAt == job.requestedAt && d.delivery == job.delivery
         && d.updatedAt == request.time;
     }
-    // Website quote intake: owner reads; dedicated server account creates quotes only.
+    // Website inquiry intake: owner reads; dedicated server account creates inquiries only.
     match /trackerWebsiteIntake/{id} {
       allow read: if trackerOwner();
       allow create: if request.auth != null && request.auth.uid == 'GldjPodpdac2yjfz6UDPAe3L95j1'
         && id.matches('^[a-f0-9]{20}$')
         && request.resource.data.keys().hasOnly(['reference','kind','name','email','phone','organization','service','design','quantity','size','variant','purpose','locations','artworkStatus','dateNeeded','delivery','notes','artworkReference','createdAt'])
-        && request.resource.data.kind == 'quote'
+        && request.resource.data.kind in ['quote','contact','artwork']
         && request.resource.data.reference.matches('^[a-f0-9-]{36}$')
         && text(request.resource.data.name, 250) && text(request.resource.data.email, 254)
         && text(request.resource.data.notes, 8000) && text(request.resource.data.artworkReference, 500);

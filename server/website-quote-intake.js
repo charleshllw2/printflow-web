@@ -1,4 +1,4 @@
-// Private, quote-only intake. No payment, tax, fulfillment or notification changes.
+// Private website inquiry intake. No payment, tax, fulfillment or notification changes.
 import { createHash } from 'node:crypto';
 const PROJECT_ID = 'printflow-studio-e4a98';
 const ROOT = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/trackerWebsiteIntake`;
@@ -16,11 +16,11 @@ async function getToken(env, fetchImpl) {
  return result.idToken;
 }
 export function quoteEntry(clean, attachment, now = new Date()) {
- return {reference:clean.requestId,kind:'quote',name:clean.contactName,email:clean.contactEmail,phone:clean.contactPhone||'',organization:clean.contactOrg||'',service:clean.initialService||'Custom apparel',design:clean.preselectedDesignName||clean.preselectedDesign||'',quantity:clean.quantity||clean.preselectedQty||'',size:clean.preselectedSize||'',variant:clean.preselectedVariant||'',purpose:clean.purpose||'',locations:clean.locations||'',artworkStatus:clean.artworkStatus||'',dateNeeded:clean.dateNeeded||'',delivery:clean.deliveryMethod||'',notes:clean.notes||'',artworkReference:attachment?attachment.filename+' · private email reference '+clean.requestId:'',createdAt:now.toISOString()};
+ return {reference:clean.requestId,kind:clean.kind||'quote',name:clean.contactName,email:clean.contactEmail,phone:clean.contactPhone||'',organization:clean.contactOrg||'',service:clean.initialService||(clean.kind==='contact'?'General inquiry':clean.kind==='artwork'?'DTF artwork':'Custom apparel'),design:clean.preselectedDesignName||clean.preselectedDesign||'',quantity:clean.quantity||clean.preselectedQty||'',size:clean.preselectedSize||'',variant:clean.preselectedVariant||'',purpose:clean.purpose||'',locations:clean.locations||'',artworkStatus:clean.artworkStatus||'',dateNeeded:clean.dateNeeded||'',delivery:clean.deliveryMethod||'',notes:clean.notes||'',artworkReference:attachment?attachment.filename+' · private email reference '+clean.requestId:'',createdAt:now.toISOString()};
 }
 export async function saveWebsiteQuote(entry, env = process.env, fetchImpl = fetch) {
  if (!quoteIntakeEnabled(env)) return false;
- if (entry.kind !== 'quote' || !/^[a-f0-9-]{36}$/i.test(entry.reference)) throw new Error('Invalid quote reference.');
+ if (!['quote','contact','artwork'].includes(entry.kind) || !/^[a-f0-9-]{36}$/i.test(entry.reference)) throw new Error('Invalid quote reference.');
  const token = await getToken(env, fetchImpl);
  const id = quoteDocumentId(entry.reference);
  const fields = Object.fromEntries(Object.entries(entry).map(([key,value])=>[key,{stringValue:String(value)}]));
